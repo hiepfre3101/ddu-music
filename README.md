@@ -33,10 +33,16 @@ docker compose up -d
 cp backend/.env.example backend/.env
 cp backend/.env.test.example backend/.env.test
 
-# 4. Chạy backend (http://localhost:3000) và frontend (http://localhost:5173) ở hai terminal
+# 4. Tạo bảng và dữ liệu mẫu
+npm run db:deploy -w backend
+npm run seed
+
+# 5. Chạy backend (http://localhost:3000) và frontend (http://localhost:5173) ở hai terminal
 npm run dev:backend
 npm run dev:frontend
 ```
+
+> **Không có Docker?** Có thể tạm dùng MariaDB 10.4+ của XAMPP: tạo hai CSDL `ddu_music_hub` và `ddu_music_hub_test` (utf8mb4), rồi sửa `DATABASE_URL` trong `.env`/`.env.test` thành `mysql://root@localhost:3306/<ten_csdl>`. Môi trường chuẩn để chấm vẫn là MySQL 8 qua docker-compose.
 
 Kiểm tra nhanh: mở http://localhost:3000/api/v1/health, kết quả phải là `{"success":true,"data":{"status":"ok",...}}`.
 
@@ -47,16 +53,31 @@ Khi chạy dev, frontend chuyển tiếp mọi request `/api` sang backend (cấ
 | Lệnh (chạy ở thư mục gốc) | Tác dụng |
 |---|---|
 | `npm run lint` | ESLint cho backend và frontend |
-| `npm test` | Jest (backend) và Vitest (frontend) |
+| `npm test` | Jest (backend) và Vitest (frontend). Trước khi chạy Jest, migration được áp lên CSDL test trong `.env.test` |
+| `npm run seed` | Xóa dữ liệu cũ và tạo lại dữ liệu mẫu |
+| `npm run db:migrate` | Tạo migration mới khi sửa `backend/prisma/schema.prisma` |
+| `npm run db:reset -w backend` | Xóa sạch CSDL dev, chạy lại migration và seed |
+| `npm run fixtures -w backend` | Sinh lại file âm thanh mẫu trong `backend/tests/fixtures/` (cần ffmpeg) |
 | `npm run test:coverage -w backend` | Đo coverage backend (báo cáo HTML trong `backend/coverage/`) |
 | `npm run format` / `npm run format:check` | Định dạng / kiểm tra định dạng mã bằng Prettier |
 | `npm run build -w frontend` | Build frontend |
 
 ## Dữ liệu mẫu
 
-_Có từ Phase 1 (`npm run seed -w backend`)._ Mật khẩu chung `Ddu@12345`:
+`npm run seed` tạo 7 tài khoản, mật khẩu chung `Ddu@12345`:
 
-`admin@ddu.test`, `media@ddu.test`, `event@ddu.test`, `leader@ddu.test`, `member1@ddu.test`, `member2@ddu.test`, `follower@ddu.test`
+| Email | Vai trò |
+|---|---|
+| `admin@ddu.test` | admin (Ban Chủ nhiệm) |
+| `media@ddu.test` | media (Ban Truyền thông) |
+| `event@ddu.test` | event (Ban Sự kiện) |
+| `leader@ddu.test` | leader (Trưởng nhóm) |
+| `member1@ddu.test`, `member2@ddu.test` | member |
+| `follower@ddu.test` | follower |
+
+Kèm theo: 20 bản thu (đủ tổ hợp public/internal × approved/pending/rejected, 1 bài hidden), 11 bình luận theo mốc thời gian, 18 lượt thích, 3 playlist và 8 quan hệ theo dõi. Nội dung nằm trong `backend/prisma/seedData.js`.
+
+File âm thanh mẫu (`backend/tests/fixtures/`) là sóng sin 12 giây tự sinh, không dùng nhạc có bản quyền: `valid.mp3`, `valid.m4a`, `valid.wav`, `fake.mp3` (file văn bản). `too-large.mp3` (> 15 MB) chỉ được tạo trong lúc chạy test rồi xóa.
 
 ## Cấu trúc thư mục
 

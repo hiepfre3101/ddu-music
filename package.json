@@ -13,6 +13,9 @@
   "scripts": {
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
+    "postinstall": "npm run db:generate -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "seed": "npm run seed -w backend",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces",
     "format": "prettier --write .",
