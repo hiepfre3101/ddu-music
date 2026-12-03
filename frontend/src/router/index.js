@@ -18,6 +18,18 @@ const routes = [
     meta: { guestOnly: true, title: 'Đăng ký' },
   },
   {
+    path: '/upload',
+    name: 'track-upload',
+    component: () => import('@/views/TrackUploadView.vue'),
+    meta: { minRole: 'member', title: 'Tải bản thu lên' }, // FR-N2-01
+  },
+  {
+    path: '/moderation',
+    name: 'moderation',
+    component: () => import('@/views/ModerationView.vue'),
+    meta: { roles: ['media', 'admin'], title: 'Duyệt bài' }, // FR-N2-10
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),

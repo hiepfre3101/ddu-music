@@ -49,6 +49,7 @@ Nguồn duy nhất: [`backend/src/utils/errorCodes.js`](../backend/src/utils/err
 | `DUPLICATE_TRACK_IN_PLAYLIST` | 409 | Bản thu đã có trong playlist |
 | `PLAYLIST_FULL` | 422 | Playlist đã đạt tối đa 200 bài |
 | `CANNOT_FOLLOW_SELF` | 400 | Bạn không thể tự theo dõi chính mình |
+| `TRACK_NOT_PENDING` | 409 | Bản thu không ở trạng thái chờ duyệt |
 | `INTERNAL_ERROR` | 500 | Đã có lỗi xảy ra, vui lòng thử lại sau |
 
 Ghi chú: frontend có thêm mã `NETWORK_ERROR` (chỉ ở client) khi không nhận được response đúng định dạng từ server.
@@ -140,4 +141,76 @@ Thứ bậc vai trò: `follower` < `member` < `leader` < `media` | `event` < `ad
 | `requireMinRole(role)` | vd. tải bản thu: từ `member` trở lên | `FORBIDDEN` |
 | `requireAnyRole(...roles)` | vd. duyệt bài: chỉ `media`, `admin` | `FORBIDDEN` |
 
-_Các endpoint còn lại (tracks, comments, playlists, users, feed, moderation) sẽ được bổ sung theo từng Phase trong PLAN.md._
+## 6. Bản thu
+
+Đối tượng bản thu trả về (dùng chung cho mọi endpoint bên dưới):
+
+```json
+{
+  "id": 21, "title": "Gió qua hành lang", "description": "Bản thu acoustic",
+  "genre": "acoustic", "instrumentGroup": "guitar", "visibility": "public", "status": "pending",
+  "audioUrl": "/uploads/tracks/25aa4d86-8953-4d2f-a764-c7a3d65bb1d1.m4a",
+  "format": "m4a", "sizeBytes": 73421, "durationSec": 12,
+  "playCount": 0, "likeCount": 0, "commentCount": 0,
+  "createdAt": "2026-12-03T14:10:00.000Z", "updatedAt": "2026-12-03T14:10:00.000Z",
+  "owner": { "id": 5, "displayName": "Minh Anh", "avatarUrl": null }
+}
+```
+
+`audioUrl` là URL Cloudinary (`STORAGE_DRIVER=cloudinary`) hoặc `/uploads/...` do backend phục vụ (`STORAGE_DRIVER=local`, hỗ trợ Range request để tua).
+
+### POST /tracks — FR-N2-01
+
+Quyền: `member` trở lên. Body `multipart/form-data`:
+
+| Trường | Kiểu | Ràng buộc |
+|---|---|---|
+| `audio` | file | bắt buộc; MP3, M4A hoặc WAV (nhận diện theo **nội dung** file, không theo đuôi); tối đa 15 MB |
+| `title` | string | bắt buộc, 1–150 ký tự |
+| `description` | string | không bắt buộc, ≤ 1000 ký tự |
+| `genre` | enum | `pop`, `ballad`, `rock`, `indie`, `acoustic`, `rap`, `edm`, `other` |
+| `instrumentGroup` | enum | `vocal`, `guitar`, `piano`, `band`, `other` |
+| `visibility` | enum | `public` (→ `status: pending`) hoặc `internal` (→ `status: approved`) |
+
+Server tự đọc `format`, `durationSec` (làm tròn tới giây) và `sizeBytes`. Response `201`: đối tượng bản thu.
+
+Lỗi: `UNAUTHORIZED` (401), `FORBIDDEN` (403, vai trò `follower`), `VALIDATION_ERROR` (400), `FILE_REQUIRED` (400), `FILE_TOO_LARGE` (413), `UNSUPPORTED_FORMAT` (415).
+
+### PATCH /tracks/:id — FR-N2-09
+
+Quyền: chỉ chủ bài. Body JSON, gửi ít nhất một trường: `title`, `description` (chuỗi hoặc `null`), `genre`, `visibility`. Trường khác (vd. `status`) bị bỏ qua.
+
+Nếu `visibility` đổi từ `internal` sang `public` thì `status` quay về `pending`. Response `200`: đối tượng bản thu.
+
+Lỗi: `UNAUTHORIZED`, `FORBIDDEN` (không phải chủ bài, kể cả admin), `NOT_FOUND`, `VALIDATION_ERROR`.
+
+### DELETE /tracks/:id — FR-N2-09
+
+Quyền: chủ bài hoặc `admin`. Xóa bản thu cùng lượt thích, bình luận, bài trong playlist, lượt nghe, và file trên storage.
+
+Response `200`: `{ "success": true, "data": { "id": 21 } }`
+
+Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`.
+
+## 7. Duyệt bài
+
+Quyền: chỉ `media` và `admin` (vai trò `event` dù ngang cấp `media` cũng không được duyệt).
+
+### GET /moderation/tracks?status=pending&page=1 — FR-N2-10
+
+`status`: `pending` (mặc định), `approved`, `rejected`, `hidden`. 20 bài/trang, bài gửi trước xếp trước.
+
+Response `200`:
+
+```json
+{ "success": true, "data": [ { "id": 5, "title": "...", "status": "pending", "...": "..." } ],
+  "meta": { "page": 1, "pageSize": 20, "total": 4, "totalPages": 1 } }
+```
+
+### PATCH /moderation/tracks/:id — FR-N2-10
+
+Body: `{ "status": "approved" }` hoặc `{ "status": "rejected" }`. Chỉ duyệt được bài đang `pending`. Response `200`: đối tượng bản thu.
+
+Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `TRACK_NOT_PENDING` (409).
+
+_Các endpoint còn lại (danh sách/chi tiết bản thu, lượt nghe, thích, bình luận, playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._

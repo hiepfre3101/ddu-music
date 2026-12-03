@@ -25,6 +25,14 @@ function createSessionState() {
   return { user, token, setSession, clearSession };
 }
 
+/** hasRole: vai trò từ minRole trở lên; hasAnyRole: vai trò nằm trong danh sách. */
+function createRoleChecks(user) {
+  return {
+    hasRole: (minRole) => Boolean(user.value) && hasMinRole(user.value.role, minRole),
+    hasAnyRole: (roles) => Boolean(user.value) && roles.includes(user.value.role),
+  };
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const { user, token, setSession, clearSession } = createSessionState();
   const isAuthenticated = computed(() => Boolean(user.value && token.value));
@@ -57,11 +65,16 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function hasRole(minRole) {
-    return Boolean(user.value) && hasMinRole(user.value.role, minRole);
-  }
-
   setUnauthorizedHandler(clearSession);
 
-  return { user, token, isAuthenticated, login, register, logout, restoreSession, hasRole };
+  return {
+    user,
+    token,
+    isAuthenticated,
+    login,
+    register,
+    logout,
+    restoreSession,
+    ...createRoleChecks(user),
+  };
 });

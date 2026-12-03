@@ -6,6 +6,7 @@ function authAs(role) {
   return {
     isAuthenticated: Boolean(role),
     hasRole: (minRole) => Boolean(role) && hasMinRole(role, minRole),
+    hasAnyRole: (roles) => Boolean(role) && roles.includes(role),
   };
 }
 
@@ -40,6 +41,16 @@ describe('resolveRouteAccess', () => {
     expect(resolveRouteAccess(route(meta), authAs('member'))).toBe(true);
     expect(resolveRouteAccess(route(meta), authAs('leader'))).toBe(true);
     expect(resolveRouteAccess(route(meta), authAs('admin'))).toBe(true);
+  });
+
+  it('roles [media, admin] (trang duyệt bài): event và leader bị chặn', () => {
+    const meta = { roles: ['media', 'admin'] };
+
+    expect(resolveRouteAccess(route(meta), authAs('media'))).toBe(true);
+    expect(resolveRouteAccess(route(meta), authAs('admin'))).toBe(true);
+    expect(resolveRouteAccess(route(meta), authAs('event'))).toEqual({ name: 'home' });
+    expect(resolveRouteAccess(route(meta), authAs('leader'))).toEqual({ name: 'home' });
+    expect(resolveRouteAccess(route(meta), authAs(null)).name).toBe('login');
   });
 
   it('minRole với khách → chuyển sang đăng nhập', () => {
