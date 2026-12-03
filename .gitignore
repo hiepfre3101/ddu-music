@@ -1,2 +1,25 @@
 CLAUDE.md
 PLAN.md
+.claude/settings.local.json
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.test
+
+# Build, coverage, logs
+dist/
+coverage/
+*.log
+
+# Local storage (STORAGE_DRIVER=local)
+backend/uploads/
+backend/tests/tmp-uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

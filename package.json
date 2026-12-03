@@ -1,0 +1,24 @@
+{
+  "name": "ddu-music-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mạng xã hội chia sẻ âm nhạc cho CLB Âm nhạc Trường Đại học Đông Đô",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}
