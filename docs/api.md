@@ -65,4 +65,79 @@ Response `200`:
 { "success": true, "data": { "status": "ok", "uptimeSec": 42 } }
 ```
 
-_Các endpoint nghiệp vụ (auth, tracks, comments, playlists, users, feed, moderation) sẽ được bổ sung theo từng Phase trong PLAN.md._
+### POST /auth/register — FR-N1-01
+
+Đăng ký tài khoản. Không cần đăng nhập. Tài khoản mới luôn có vai trò `follower` (trường `role` gửi lên bị bỏ qua).
+
+| Trường | Kiểu | Ràng buộc |
+|---|---|---|
+| `email` | string | bắt buộc, đúng định dạng email, chưa tồn tại (không phân biệt hoa thường) |
+| `password` | string | bắt buộc, 8–72 ký tự |
+| `displayName` | string | bắt buộc, 1–100 ký tự (đã cắt khoảng trắng) |
+
+```json
+{ "email": "tan.sinh.vien@ddu.test", "password": "MatKhau123", "displayName": "Tân SV" }
+```
+
+Response `201`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": 8, "email": "tan.sinh.vien@ddu.test", "displayName": "Tân SV",
+      "avatarUrl": null, "bio": null, "role": "follower", "instrumentGroup": null,
+      "createdAt": "2026-12-03T13:49:14.390Z"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIs..."
+  }
+}
+```
+
+Lỗi: `VALIDATION_ERROR` (400), `EMAIL_EXISTS` (409).
+
+### POST /auth/login — FR-N1-02
+
+| Trường | Kiểu | Ràng buộc |
+|---|---|---|
+| `email` | string | bắt buộc |
+| `password` | string | bắt buộc |
+
+Response `200`: giống `/auth/register` (`data.user`, `data.token`). JWT ký HS256 bằng `JWT_SECRET`, hạn 7 ngày (`JWT_EXPIRES_IN`).
+
+Lỗi: `VALIDATION_ERROR` (400), `INVALID_CREDENTIALS` (401) — sai email hay sai mật khẩu đều trả cùng lỗi này.
+
+**Đăng xuất:** JWT không lưu ở server, client chỉ cần xóa token.
+
+### GET /auth/me — FR-N1-02
+
+Cần header `Authorization: Bearer <token>`. Trả về người dùng hiện tại; vai trò luôn đọc từ CSDL, không lấy từ token.
+
+Response `200`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 5, "email": "member1@ddu.test", "displayName": "Minh Anh", "avatarUrl": null,
+    "bio": "Thích hát ballad và acoustic", "role": "member", "instrumentGroup": "vocal",
+    "createdAt": "2026-12-03T13:49:14.390Z"
+  }
+}
+```
+
+Lỗi: `UNAUTHORIZED` (401) khi thiếu token, token sai chữ ký, hết hạn, hoặc tài khoản đã bị xóa.
+
+## 5. Phân quyền
+
+Thứ bậc vai trò: `follower` < `member` < `leader` < `media` | `event` < `admin` (`media` và `event` ngang cấp). Khách là người chưa đăng nhập.
+
+| Middleware | Dùng cho | Lỗi |
+|---|---|---|
+| `requireAuth` | API bắt buộc đăng nhập | `UNAUTHORIZED` |
+| `optionalAuth` | API khách vẫn gọi được (có token thì nhận diện người dùng) | `UNAUTHORIZED` nếu token gửi lên không hợp lệ |
+| `requireMinRole(role)` | vd. tải bản thu: từ `member` trở lên | `FORBIDDEN` |
+| `requireAnyRole(...roles)` | vd. duyệt bài: chỉ `media`, `admin` | `FORBIDDEN` |
+
+_Các endpoint còn lại (tracks, comments, playlists, users, feed, moderation) sẽ được bổ sung theo từng Phase trong PLAN.md._
