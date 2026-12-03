@@ -17,6 +17,7 @@ coverage/
 # Local storage (STORAGE_DRIVER=local)
 backend/uploads/
 backend/tests/tmp-uploads/
+backend/tests/fixtures/too-large.mp3
 
 # OS / editor
 .DS_Store

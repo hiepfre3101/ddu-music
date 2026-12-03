@@ -11,10 +11,21 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "lint": "eslint .",
+    "pretest": "npm run db:test:deploy",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "pretest:coverage": "npm run db:test:deploy",
+    "test:coverage": "jest --coverage",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:reset": "prisma migrate reset --force --skip-seed && npm run seed",
+    "db:test:deploy": "node scripts/withTestEnv.js prisma migrate deploy",
+    "seed": "node prisma/seed.js",
+    "fixtures": "node scripts/generateFixtures.js"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
     "express": "^5.3.0"
   },
   "devDependencies": {
@@ -23,6 +34,7 @@
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "jest": "^30.5.2",
+    "prisma": "^6.19.3",
     "supertest": "^7.3.2"
   }
 }

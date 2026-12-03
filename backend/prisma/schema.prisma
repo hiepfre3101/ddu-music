@@ -1,0 +1,189 @@
+// Schema CSDL DDU Music Hub — bảng và cột snake_case (dùng @@map / @map)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  follower
+  member
+  leader
+  media
+  event
+  admin
+}
+
+enum Genre {
+  pop
+  ballad
+  rock
+  indie
+  acoustic
+  rap
+  edm
+  other
+}
+
+enum InstrumentGroup {
+  vocal
+  guitar
+  piano
+  band
+  other
+}
+
+enum TrackVisibility {
+  public
+  internal
+}
+
+enum TrackStatus {
+  pending
+  approved
+  rejected
+  hidden
+}
+
+model User {
+  id              Int              @id @default(autoincrement())
+  email           String           @unique @db.VarChar(191)
+  passwordHash    String           @map("password_hash") @db.VarChar(255)
+  displayName     String           @map("display_name") @db.VarChar(100)
+  avatarUrl       String?          @map("avatar_url") @db.VarChar(500)
+  bio             String?          @db.VarChar(500)
+  role            Role             @default(follower)
+  instrumentGroup InstrumentGroup? @map("instrument_group")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  tracks     Track[]
+  likes      TrackLike[]
+  comments   TrackComment[]
+  playlists  Playlist[]
+  playEvents PlayEvent[]
+  following  Follow[]       @relation("FollowFollower")
+  followers  Follow[]       @relation("FollowFollowing")
+
+  @@map("users")
+}
+
+model Track {
+  id              Int             @id @default(autoincrement())
+  userId          Int             @map("user_id")
+  title           String          @db.VarChar(150)
+  description     String?         @db.VarChar(1000)
+  genre           Genre
+  instrumentGroup InstrumentGroup @map("instrument_group")
+  visibility      TrackVisibility
+  status          TrackStatus
+  audioUrl        String          @map("audio_url") @db.VarChar(500)
+  audioPublicId   String          @map("audio_public_id") @db.VarChar(255)
+  format          String          @db.VarChar(10)
+  sizeBytes       Int             @map("size_bytes")
+  durationSec     Int             @map("duration_sec")
+  playCount       Int             @default(0) @map("play_count")
+  likeCount       Int             @default(0) @map("like_count")
+  commentCount    Int             @default(0) @map("comment_count")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes          TrackLike[]
+  comments       TrackComment[]
+  playlistTracks PlaylistTrack[]
+  playEvents     PlayEvent[]
+
+  @@index([status, visibility, createdAt])
+  @@index([userId, createdAt])
+  @@map("tracks")
+}
+
+model TrackLike {
+  userId    Int      @map("user_id")
+  trackId   Int      @map("track_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([userId, trackId])
+  @@index([trackId])
+  @@map("track_likes")
+}
+
+model TrackComment {
+  id           Int      @id @default(autoincrement())
+  trackId      Int      @map("track_id")
+  userId       Int      @map("user_id")
+  content      String   @db.VarChar(500)
+  timestampSec Int      @map("timestamp_sec")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([trackId, timestampSec])
+  @@map("track_comments")
+}
+
+model Playlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String   @db.VarChar(100)
+  isPublic  Boolean  @default(false) @map("is_public")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tracks PlaylistTrack[]
+
+  @@index([userId])
+  @@map("playlists")
+}
+
+model PlaylistTrack {
+  playlistId Int      @map("playlist_id")
+  trackId    Int      @map("track_id")
+  position   Int
+  addedAt    DateTime @default(now()) @map("added_at")
+
+  playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  track    Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([playlistId, trackId])
+  @@index([trackId])
+  @@map("playlist_tracks")
+}
+
+model Follow {
+  followerId  Int      @map("follower_id")
+  followingId Int      @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  follower  User @relation("FollowFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("FollowFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+model PlayEvent {
+  id        Int      @id @default(autoincrement())
+  trackId   Int      @map("track_id")
+  userId    Int?     @map("user_id")
+  ipHash    String?  @map("ip_hash") @db.Char(64)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([trackId, userId, createdAt])
+  @@index([trackId, ipHash, createdAt])
+  @@map("play_events")
+}
