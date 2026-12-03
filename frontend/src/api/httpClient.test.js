@@ -1,5 +1,23 @@
-import { describe, it, expect } from 'vitest';
-import { normalizeApiError, NETWORK_ERROR } from './httpClient';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { attachAuthHeader, normalizeApiError, NETWORK_ERROR } from './httpClient';
+
+describe('attachAuthHeader', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('có token trong localStorage → gắn header Authorization: Bearer', () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'jwt-abc' });
+
+    const config = attachAuthHeader({ headers: {} });
+
+    expect(config.headers.Authorization).toBe('Bearer jwt-abc');
+  });
+
+  it('không có token (hoặc không có localStorage) → không gắn header', () => {
+    vi.stubGlobal('localStorage', undefined);
+
+    expect(attachAuthHeader({ headers: {} }).headers).toEqual({});
+  });
+});
 
 describe('normalizeApiError', () => {
   it('giữ nguyên code và message khi server trả đúng định dạng lỗi', () => {
