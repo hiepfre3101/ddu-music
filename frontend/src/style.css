@@ -23,7 +23,30 @@ body {
   @apply bg-black font-sans text-white antialiased;
 }
 
-input::placeholder,
-textarea::placeholder {
-  @apply text-neutral-500;
+@layer base {
+  /* Chữ trong ô nhập luôn màu trắng trên nền tối */
+  input:not([type='range'], [type='checkbox'], [type='radio'], [type='file']),
+  textarea,
+  select {
+    @apply bg-elevated text-white caret-white;
+  }
+
+  option {
+    @apply bg-elevated text-white;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-neutral-500;
+  }
+
+  /* Chrome/Edge tự điền (autofill) đặt nền sáng, chữ đen: ép lại theo giao diện tối */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-elevated) inset;
+    caret-color: #fff;
+    transition: background-color 9999s ease-out;
+  }
 }
