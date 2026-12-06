@@ -189,7 +189,7 @@ Response `200`: mảng đối tượng bản thu + `meta` phân trang. Lỗi: `V
 
 ### GET /tracks/:id — FR-N2-03
 
-Không bắt buộc đăng nhập; theo `canViewTrack`. Response `200`: đối tượng bản thu.
+Không bắt buộc đăng nhập; theo `canViewTrack`. Response `200`: đối tượng bản thu, thêm trường `likedByMe` (boolean; khách luôn `false`).
 
 Lỗi: `NOT_FOUND` (không tồn tại hoặc không có quyền xem), `VALIDATION_ERROR` (id không phải số nguyên dương), `UNAUTHORIZED` (token sai).
 
@@ -242,6 +242,53 @@ Response `200`: `{ "success": true, "data": { "id": 21 } }`
 
 Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`.
 
+### POST /tracks/:id/likes — FR-N2-04
+
+Cần đăng nhập; bài phải xem được theo `canViewTrack`. Thêm lượt thích và tăng `like_count` trong cùng transaction.
+
+Response `201`: `{ "success": true, "data": { "liked": true, "likeCount": 4 } }`
+
+Lỗi: `UNAUTHORIZED`, `NOT_FOUND` (bài không tồn tại / không có quyền xem), `ALREADY_LIKED` (409), `VALIDATION_ERROR`.
+
+### DELETE /tracks/:id/likes — FR-N2-04
+
+Bỏ thích và giảm `like_count` trong cùng transaction. Response `200`: `{ "liked": false, "likeCount": 3 }`.
+
+Lỗi: `UNAUTHORIZED`, `NOT_FOUND` (bài không xem được, hoặc "Bạn chưa thích bản thu này"), `VALIDATION_ERROR`.
+
+### GET /tracks/:id/comments — FR-N2-05
+
+Không bắt buộc đăng nhập; theo `canViewTrack`. Trả **toàn bộ** bình luận (không phân trang, để vẽ đủ dấu mốc trên thanh tiến trình), xếp theo `timestampSec` tăng dần rồi thời điểm viết.
+
+```json
+{ "success": true, "data": [
+  { "id": 1, "trackId": 1, "content": "Đoạn mở đầu nghe rất cuốn!", "timestampSec": 2,
+    "createdAt": "2026-12-05T10:00:00.000Z",
+    "author": { "id": 7, "displayName": "Bạn Theo Dõi", "avatarUrl": null } }
+] }
+```
+
+Lỗi: `NOT_FOUND`, `VALIDATION_ERROR`.
+
+### POST /tracks/:id/comments — FR-N2-05
+
+Cần đăng nhập; bài phải xem được. Body JSON:
+
+| Trường | Kiểu | Ràng buộc |
+|---|---|---|
+| `content` | string | 1–500 ký tự (đã cắt khoảng trắng) → sai thì `VALIDATION_ERROR` |
+| `timestampSec` | số nguyên (giây) | không phải số nguyên → `VALIDATION_ERROR`; âm hoặc lớn hơn `durationSec` của bài → `INVALID_TIMESTAMP` |
+
+Ghi bình luận và tăng `comment_count` trong cùng transaction. Response `201`: đối tượng bình luận.
+
+Lỗi: `UNAUTHORIZED`, `NOT_FOUND`, `VALIDATION_ERROR`, `INVALID_TIMESTAMP` (400).
+
+### DELETE /comments/:id — FR-N2-05
+
+Quyền: người viết, `media`, `admin` (chủ bài, `leader`, `event` **không** được xóa bình luận của người khác). Giảm `comment_count` trong cùng transaction.
+
+Response `200`: `{ "success": true, "data": { "id": 12 } }`. Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`.
+
 ## 7. Duyệt bài
 
 Quyền: chỉ `media` và `admin` (vai trò `event` dù ngang cấp `media` cũng không được duyệt).
@@ -263,4 +310,4 @@ Body: `{ "status": "approved" }` hoặc `{ "status": "rejected" }`. Chỉ duyệ
 
 Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `TRACK_NOT_PENDING` (409).
 
-_Các endpoint còn lại (thích, bình luận, playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._
+_Các endpoint còn lại (playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._

@@ -41,3 +41,12 @@ export function getTrack(id) {
 export function recordPlay(id) {
   return httpClient.post(`/tracks/${id}/plays`);
 }
+
+// FR-N2-04
+export function likeTrack(id) {
+  return httpClient.post(`/tracks/${id}/likes`);
+}
+
+export function unlikeTrack(id) {
+  return httpClient.delete(`/tracks/${id}/likes`);
+}

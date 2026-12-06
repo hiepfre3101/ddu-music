@@ -1,6 +1,7 @@
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
 const storage = require('../storage/storage');
+const likeRepository = require('../repositories/like.repository');
 const trackRepository = require('../repositories/track.repository');
 const { probeAudio } = require('../utils/audioProbe');
 const { ROLES } = require('../utils/roles');
@@ -104,9 +105,11 @@ async function listTracks({ user, genre, instrumentGroup, sort, page }) {
   return { items: items.map(toTrackDto), meta: buildPaginationMeta({ page, total }) };
 }
 
-/** FR-N2-03: chi tiết bản thu theo canViewTrack. */
+/** FR-N2-03: chi tiết bản thu theo canViewTrack; kèm likedByMe (FR-N2-04, khách luôn false). */
 async function getTrack({ user, trackId }) {
-  return toTrackDto(await findViewableTrackOrThrow(user, trackId));
+  const track = await findViewableTrackOrThrow(user, trackId);
+  const likedByMe = user ? await likeRepository.exists({ userId: user.id, trackId }) : false;
+  return { ...toTrackDto(track), likedByMe };
 }
 
 module.exports = {

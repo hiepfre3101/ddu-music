@@ -124,15 +124,26 @@ async function createPlaylists(db, userIds, trackIds) {
   }
 }
 
-/** Tạo toàn bộ dữ liệu mẫu, trả về map key → id để test dùng lại. */
-async function seedDatabase(db = prisma) {
+const SEED_TRANSACTION_TIMEOUT_MS = 60_000;
+
+/**
+ * Tạo toàn bộ dữ liệu mẫu, trả về map key → id để test dùng lại.
+ * Chạy trong một transaction: lỗi giữa chừng không để lại dữ liệu dở dang,
+ * và chỉ ghi đĩa (fsync) một lần nên seed nhanh hơn nhiều so với ~45 lần commit riêng lẻ.
+ */
+function seedDatabase(db = prisma) {
   const now = Date.now();
-  await clearDatabase(db);
-  const userIds = await createUsers(db);
-  const trackIds = await createTracks(db, userIds, now);
-  await createInteractions(db, userIds, trackIds, now);
-  await createPlaylists(db, userIds, trackIds);
-  return { userIds, trackIds };
+  return db.$transaction(
+    async (tx) => {
+      await clearDatabase(tx);
+      const userIds = await createUsers(tx);
+      const trackIds = await createTracks(tx, userIds, now);
+      await createInteractions(tx, userIds, trackIds, now);
+      await createPlaylists(tx, userIds, trackIds);
+      return { userIds, trackIds };
+    },
+    { timeout: SEED_TRANSACTION_TIMEOUT_MS, maxWait: SEED_TRANSACTION_TIMEOUT_MS },
+  );
 }
 
 if (require.main === module) {
