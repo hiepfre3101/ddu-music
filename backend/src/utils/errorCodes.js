@@ -18,6 +18,7 @@ const ERROR_CODES = Object.freeze({
   DUPLICATE_TRACK_IN_PLAYLIST: { status: 409, message: 'Bản thu đã có trong playlist' },
   PLAYLIST_FULL: { status: 422, message: 'Playlist đã đạt tối đa 200 bài' },
   CANNOT_FOLLOW_SELF: { status: 400, message: 'Bạn không thể tự theo dõi chính mình' },
+  TRACK_NOT_PENDING: { status: 409, message: 'Bản thu không ở trạng thái chờ duyệt' },
   INTERNAL_ERROR: { status: 500, message: 'Đã có lỗi xảy ra, vui lòng thử lại sau' },
 });
 

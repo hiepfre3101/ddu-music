@@ -20,19 +20,31 @@ function toAppError(err) {
 }
 
 /**
+ * Lỗi xảy ra khi client còn đang gửi body (vd. chặn quyền trước khi nhận file upload):
+ * đọc bỏ phần còn lại rồi mới trả lời, nếu không Node đóng kết nối và client nhận ECONNRESET.
+ */
+function sendWhenBodyConsumed(req, send) {
+  if (req.complete || typeof req.resume !== 'function') return send();
+  req.once('end', send);
+  req.resume();
+  return undefined;
+}
+
+/**
  * Error middleware cuối cùng: mọi lỗi đều trả về đúng định dạng thống nhất.
  * Phải giữ đủ 4 tham số để Express nhận diện đây là error handler.
  */
 function errorHandler(err, req, res, _next) {
-  const appError = toAppError(err);
-  if (appError) return sendError(res, appError);
-
-  logger.error('unhandled error', {
-    requestId: req.id,
-    message: err.message,
-    stack: err.stack,
-  });
-  return sendError(res, new AppError('INTERNAL_ERROR'));
+  let appError = toAppError(err);
+  if (!appError) {
+    logger.error('unhandled error', {
+      requestId: req.id,
+      message: err.message,
+      stack: err.stack,
+    });
+    appError = new AppError('INTERNAL_ERROR');
+  }
+  return sendWhenBodyConsumed(req, () => sendError(res, appError));
 }
 
 module.exports = { notFoundHandler, errorHandler };

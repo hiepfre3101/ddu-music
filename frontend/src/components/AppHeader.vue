@@ -20,7 +20,21 @@ function logout() {
       >
 
       <nav v-if="authStore.isAuthenticated" class="flex min-w-0 items-center gap-3 text-sm">
-        <span class="hidden truncate text-slate-700 sm:inline">
+        <RouterLink
+          v-if="authStore.hasRole('member')"
+          to="/upload"
+          class="font-medium text-slate-700 hover:text-indigo-600"
+        >
+          Tải lên
+        </RouterLink>
+        <RouterLink
+          v-if="authStore.hasAnyRole(['media', 'admin'])"
+          to="/moderation"
+          class="font-medium text-slate-700 hover:text-indigo-600"
+        >
+          Duyệt bài
+        </RouterLink>
+        <span class="hidden truncate text-slate-700 md:inline">
           {{ authStore.user.displayName }}
           <span class="text-slate-400">· {{ ROLE_LABELS[authStore.user.role] }}</span>
         </span>
