@@ -117,7 +117,10 @@ async function createPlaylists(db, userIds, trackIds) {
         ...fields,
         userId: userIds[owner],
         tracks: {
-          create: tracks.map((trackKey, position) => ({ trackId: trackIds[trackKey], position })),
+          create: tracks.map((trackKey, index) => ({
+            trackId: trackIds[trackKey],
+            position: index + 1, // position bắt đầu từ 1, giống API sắp xếp
+          })),
         },
       },
     });

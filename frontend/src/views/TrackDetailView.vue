@@ -2,11 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { listComments } from '@/api/commentApi';
 import { getTrack } from '@/api/trackApi';
+import AddToPlaylistMenu from '@/components/AddToPlaylistMenu.vue';
 import CommentList from '@/components/CommentList.vue';
 import CommentTimeline from '@/components/CommentTimeline.vue';
 import FormErrorAlert from '@/components/FormErrorAlert.vue';
 import LikeButton from '@/components/LikeButton.vue';
 import TrackPlayer from '@/components/TrackPlayer.vue';
+import { useAuthStore } from '@/stores/authStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { toCommentTimestamp } from '@/utils/commentTimeline';
 import { formatDuration } from '@/utils/formatTime';
@@ -17,6 +19,7 @@ const props = defineProps({
   id: { type: String, required: true },
 });
 
+const authStore = useAuthStore();
 const player = usePlayerStore();
 const track = ref(null);
 const comments = ref([]);
@@ -85,7 +88,10 @@ watch(() => props.id, loadTrack, { immediate: true });
         <TrackPlayer :track="track" />
         <CommentTimeline :comments="comments" :duration-sec="track.durationSec" @seek="seekTo" />
       </div>
-      <LikeButton :track="track" @change="Object.assign(track, $event)" />
+      <div class="flex flex-wrap items-center gap-3">
+        <LikeButton :track="track" @change="Object.assign(track, $event)" />
+        <AddToPlaylistMenu v-if="authStore.isAuthenticated" :track-id="track.id" />
+      </div>
       <p v-if="track.description" class="whitespace-pre-line text-slate-700">
         {{ track.description }}
       </p>
