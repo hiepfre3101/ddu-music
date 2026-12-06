@@ -1,0 +1,951 @@
+{
+  "info": {
+    "name": "DDU Music Hub — N2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "FR-N1 Xác thực",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Đăng nhập member1@ddu.test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('memberToken', body.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"member1@ddu.test\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Đăng nhập follower@ddu.test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('followerToken', body.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"follower@ddu.test\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Đăng nhập media@ddu.test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('mediaToken', body.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"media@ddu.test\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "TC-UC-N1-02 sai mật khẩu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi INVALID_CREDENTIALS', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('INVALID_CREDENTIALS'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"member1@ddu.test\",\"password\":\"SaiMatKhau1\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "TC-UC-N1-01 mật khẩu 7 ký tự",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi VALIDATION_ERROR', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('VALIDATION_ERROR'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"moi@ddu.test\",\"password\":\"1234567\",\"displayName\":\"Mới\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "GET /auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('memberId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FR-N2-01/09/10 Tải lên, sửa, duyệt",
+      "item": [
+        {
+          "name": "TC-UC-N2-01 member tải MP3 công khai → pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.test('pending', () => pm.expect(body.data.status).to.eql('pending'));",
+                  "pm.environment.set('newTrackId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "audio",
+                  "type": "file",
+                  "src": "backend/tests/fixtures/valid.mp3"
+                },
+                {
+                  "key": "title",
+                  "value": "Bản thu từ Newman",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "pop",
+                  "type": "text"
+                },
+                {
+                  "key": "instrumentGroup",
+                  "value": "vocal",
+                  "type": "text"
+                },
+                {
+                  "key": "visibility",
+                  "value": "public",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/tracks"
+          }
+        },
+        {
+          "name": "TC-UC-N2-01 follower tải lên → FORBIDDEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi FORBIDDEN', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('FORBIDDEN'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks"
+          }
+        },
+        {
+          "name": "TC-UC-N2-09 chủ bài sửa tiêu đề",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Đã sửa bởi Newman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tracks/{{newTrackId}}"
+          }
+        },
+        {
+          "name": "TC-UC-N2-10 danh sách chờ duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mediaToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/moderation/tracks"
+          }
+        },
+        {
+          "name": "TC-UC-N2-10 duyệt bài",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mediaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"approved\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/moderation/tracks/{{newTrackId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FR-N2-02/03 Khám phá, chi tiết, lượt nghe",
+      "item": [
+        {
+          "name": "TC-UC-N2-02 khám phá (khách)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.test('Có meta phân trang', () => pm.expect(body.meta.pageSize).to.eql(20));",
+                  "pm.environment.set('trackId', body.data[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tracks?sort=popular"
+          }
+        },
+        {
+          "name": "TC-UC-N2-02 genre sai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi VALIDATION_ERROR', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('VALIDATION_ERROR'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tracks?genre=jazz"
+          }
+        },
+        {
+          "name": "TC-UC-N2-03 chi tiết",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{trackId}}"
+          }
+        },
+        {
+          "name": "TC-UC-N2-03 lượt nghe lần 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{trackId}}/plays"
+          }
+        },
+        {
+          "name": "TC-UC-N2-03 lượt nghe lần 2 trong 30 phút → không cộng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.test('counted = false', () => pm.expect(body.data.counted).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{trackId}}/plays"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FR-N2-04/05 Thích, bình luận",
+      "item": [
+        {
+          "name": "TC-UC-N2-04 thích",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{newTrackId}}/likes"
+          }
+        },
+        {
+          "name": "TC-UC-N2-04 thích lại → ALREADY_LIKED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi ALREADY_LIKED', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('ALREADY_LIKED'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{newTrackId}}/likes"
+          }
+        },
+        {
+          "name": "TC-UC-N2-05 bình luận tại giây 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('commentId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":\"Newman nghe thử\",\"timestampSec\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tracks/{{newTrackId}}/comments"
+          }
+        },
+        {
+          "name": "TC-UC-N2-05 mốc vượt thời lượng → INVALID_TIMESTAMP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi INVALID_TIMESTAMP', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('INVALID_TIMESTAMP'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":\"Quá mốc\",\"timestampSec\":9999}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/tracks/{{newTrackId}}/comments"
+          }
+        },
+        {
+          "name": "TC-UC-N2-05 người khác xóa → FORBIDDEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi FORBIDDEN', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('FORBIDDEN'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FR-N2-06 Playlist",
+      "item": [
+        {
+          "name": "TC-UC-N2-06 tạo playlist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));",
+                  "pm.environment.set('playlistId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Playlist Newman\",\"isPublic\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/playlists"
+          }
+        },
+        {
+          "name": "TC-UC-N2-06 thêm bài",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"trackId\":{{trackId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/playlists/{{playlistId}}/tracks"
+          }
+        },
+        {
+          "name": "TC-UC-N2-06 thêm trùng → DUPLICATE_TRACK_IN_PLAYLIST",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi DUPLICATE_TRACK_IN_PLAYLIST', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('DUPLICATE_TRACK_IN_PLAYLIST'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"trackId\":{{trackId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/playlists/{{playlistId}}/tracks"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FR-N2-07/08 Theo dõi, bảng tin",
+      "item": [
+        {
+          "name": "TC-UC-N2-07 hồ sơ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/users/{{memberId}}"
+          }
+        },
+        {
+          "name": "TC-UC-N2-07 tự theo dõi → CANNOT_FOLLOW_SELF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lỗi CANNOT_FOLLOW_SELF', () => { pm.expect(body.success).to.eql(false); pm.expect(body.error.code).to.eql('CANNOT_FOLLOW_SELF'); });",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{memberId}}/follow"
+          }
+        },
+        {
+          "name": "TC-UC-N2-08 bảng tin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('Có header X-Request-Id', () => pm.response.to.have.header('X-Request-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{followerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/feed"
+          }
+        }
+      ]
+    }
+  ]
+}

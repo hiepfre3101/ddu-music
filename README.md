@@ -106,3 +106,16 @@ File âm thanh mẫu (`backend/tests/fixtures/`) là sóng sin 12 giây tự sin
 - Mỗi request được gán `X-Request-Id`; server ghi log JSON gồm request id, method, path, status, thời gian xử lý.
 - Nhánh: `main` (đã kiểm thử), `develop` (tích hợp), `feature/FR-N2-xx-mo-ta`, `fix/BUG-xxx`.
 - Commit: `<loai>(<pham-vi>): <mo ta khong dau>`, ví dụ `feat(N2): them binh luan theo moc thoi gian`.
+
+## Kiểm thử (Phase 9)
+
+| Lệnh | Ý nghĩa |
+|---|---|
+| `npm test` | Jest (backend) + Vitest (frontend) |
+| `npm run test:coverage` | Jest kèm báo cáo coverage (`backend/coverage/index.html`), NFR-04 |
+| `npm run postman:build -w backend` | Sinh lại Postman collection + environment vào `docs/postman/` |
+| `npm run test:api` | Chạy collection bằng Newman |
+
+Chạy Newman: `npm run seed`, rồi bật backend (`npm run dev:backend`), rồi `npm run test:api` ở terminal khác. Collection tạo thêm dữ liệu, nên chạy `npm run seed` trước mỗi lần chạy.
+
+Ma trận FR → API → màn hình → ca kiểm thử: [`docs/traceability.md`](docs/traceability.md).
