@@ -31,7 +31,12 @@ const isActive = computed(() => player.currentTrack?.id === props.track.id && pl
         {{ track.title }}
       </RouterLink>
       <p class="truncate text-sm text-slate-500">
-        {{ track.owner.displayName }} · {{ GENRE_LABELS[track.genre] }} ·
+        <RouterLink
+          :to="{ name: 'user-profile', params: { id: track.owner.id } }"
+          class="hover:text-indigo-600"
+          >{{ track.owner.displayName }}</RouterLink
+        >
+        · {{ GENRE_LABELS[track.genre] }} ·
         {{ INSTRUMENT_GROUP_LABELS[track.instrumentGroup] }}
       </p>
     </div>

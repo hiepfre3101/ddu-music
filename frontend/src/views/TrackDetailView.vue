@@ -1,4 +1,5 @@
 <script setup>
+import { RouterLink } from 'vue-router';
 import { computed, ref, watch } from 'vue';
 import { listComments } from '@/api/commentApi';
 import { getTrack } from '@/api/trackApi';
@@ -74,8 +75,12 @@ watch(() => props.id, loadTrack, { immediate: true });
       <header class="space-y-1">
         <h1 class="text-2xl font-semibold">{{ track.title }}</h1>
         <p class="text-sm text-slate-600">
-          {{ track.owner.displayName }} · {{ GENRE_LABELS[track.genre] }} ·
-          {{ INSTRUMENT_GROUP_LABELS[track.instrumentGroup] }} ·
+          <RouterLink
+            :to="{ name: 'user-profile', params: { id: track.owner.id } }"
+            class="hover:text-indigo-600"
+            >{{ track.owner.displayName }}</RouterLink
+          >
+          · {{ GENRE_LABELS[track.genre] }} · {{ INSTRUMENT_GROUP_LABELS[track.instrumentGroup] }} ·
           {{ formatDuration(track.durationSec) }}
         </p>
         <p class="text-sm text-slate-500">
