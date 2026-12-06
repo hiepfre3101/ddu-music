@@ -26,6 +26,19 @@ const routes = [
     meta: { title: 'Playlist' }, // FR-N2-06: playlist công khai ai cũng xem được
   },
   {
+    path: '/users/:id(\\d+)',
+    name: 'user-profile',
+    component: () => import('@/views/UserProfileView.vue'),
+    props: true,
+    meta: { title: 'Hồ sơ' }, // FR-N2-07
+  },
+  {
+    path: '/feed',
+    name: 'feed',
+    component: () => import('@/views/FeedView.vue'),
+    meta: { requiresAuth: true, title: 'Bảng tin' }, // FR-N2-08
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/LoginView.vue'),

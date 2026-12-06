@@ -20,6 +20,9 @@ function logout() {
       >
 
       <nav v-if="authStore.isAuthenticated" class="flex min-w-0 items-center gap-3 text-sm">
+        <RouterLink to="/feed" class="font-medium text-slate-700 hover:text-indigo-600">
+          Bảng tin
+        </RouterLink>
         <RouterLink to="/playlists" class="font-medium text-slate-700 hover:text-indigo-600">
           Playlist
         </RouterLink>
@@ -37,10 +40,13 @@ function logout() {
         >
           Duyệt bài
         </RouterLink>
-        <span class="hidden truncate text-slate-700 md:inline">
+        <RouterLink
+          :to="{ name: 'user-profile', params: { id: authStore.user.id } }"
+          class="hidden truncate text-slate-700 hover:text-indigo-600 md:inline"
+        >
           {{ authStore.user.displayName }}
           <span class="text-slate-400">· {{ ROLE_LABELS[authStore.user.role] }}</span>
-        </span>
+        </RouterLink>
         <button
           type="button"
           class="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"

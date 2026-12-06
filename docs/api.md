@@ -321,6 +321,40 @@ Lỗi:
 - `DELETE /tracks/:trackId`: `NOT_FOUND` nếu bài không có trong playlist.
 - `PUT /tracks/order`: `VALIDATION_ERROR` nếu `trackIds` không phải đúng hoán vị các bài đang có (thiếu, thừa hoặc trùng).
 
+## 6c. Người dùng, theo dõi, bảng tin — FR-N2-07, FR-N2-08
+
+### GET /users/:id?page=1 — FR-N2-07
+
+Không bắt buộc đăng nhập. Hồ sơ công khai (**không** có `email`, `passwordHash`) và bài của người đó, 20 bài/trang, mới nhất trước.
+
+- Chủ hồ sơ, `media`, `admin`: thấy mọi bài của người đó (kể cả chờ duyệt, bị từ chối, ẩn).
+- Người khác: chỉ bài đã duyệt mà mình được xem (giống danh sách khám phá).
+
+```json
+{ "success": true,
+  "data": { "id": 5, "displayName": "Minh Anh", "avatarUrl": null, "bio": "...", "role": "member",
+            "instrumentGroup": "vocal", "createdAt": "...",
+            "followerCount": 3, "followingCount": 2, "isFollowing": false,
+            "tracks": [ { "id": 1, "title": "...", "...": "..." } ] },
+  "meta": { "page": 1, "pageSize": 20, "total": 3, "totalPages": 1 } }
+```
+
+`isFollowing`: người xem đang theo dõi người này (khách luôn `false`). Lỗi: `NOT_FOUND`, `VALIDATION_ERROR`, `UNAUTHORIZED` (token sai).
+
+### POST /users/:id/follow, DELETE /users/:id/follow — FR-N2-07
+
+Cần đăng nhập. Idempotent: theo dõi khi đã theo dõi (hoặc bỏ theo dõi khi chưa theo dõi) vẫn trả `200`, không tạo bản ghi trùng.
+
+Response `200`: `{ "success": true, "data": { "following": true, "followerCount": 4 } }`
+
+Lỗi: `UNAUTHORIZED`, `CANNOT_FOLLOW_SELF` (400), `NOT_FOUND`, `VALIDATION_ERROR`.
+
+### GET /feed?page=1 — FR-N2-08
+
+Cần đăng nhập. Bài **đã duyệt** của những người mình theo dõi, chỉ gồm bài mình có quyền xem (`follower` chỉ thấy bài `public`; từ `member` thấy thêm `internal`), mới nhất trước, 20 bài/trang.
+
+Response `200`: mảng đối tượng bản thu + `meta`. Lỗi: `UNAUTHORIZED`, `VALIDATION_ERROR`.
+
 ## 7. Duyệt bài
 
 Quyền: chỉ `media` và `admin` (vai trò `event` dù ngang cấp `media` cũng không được duyệt).
@@ -342,4 +376,3 @@ Body: `{ "status": "approved" }` hoặc `{ "status": "rejected" }`. Chỉ duyệ
 
 Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `TRACK_NOT_PENDING` (409).
 
-_Các endpoint còn lại (người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._

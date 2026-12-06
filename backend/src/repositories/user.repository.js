@@ -12,6 +12,23 @@ const PUBLIC_USER_SELECT = Object.freeze({
   createdAt: true,
 });
 
+/** Hồ sơ công khai (FR-N2-07): không có email, kèm số người theo dõi / đang theo dõi. */
+function findProfileById(id) {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      displayName: true,
+      avatarUrl: true,
+      bio: true,
+      role: true,
+      instrumentGroup: true,
+      createdAt: true,
+      _count: { select: { followers: true, following: true } },
+    },
+  });
+}
+
 function findById(id) {
   return prisma.user.findUnique({ where: { id }, select: PUBLIC_USER_SELECT });
 }
@@ -32,4 +49,11 @@ function create(data) {
   return prisma.user.create({ data, select: PUBLIC_USER_SELECT });
 }
 
-module.exports = { PUBLIC_USER_SELECT, findById, existsByEmail, findCredentialsByEmail, create };
+module.exports = {
+  findProfileById,
+  PUBLIC_USER_SELECT,
+  findById,
+  existsByEmail,
+  findCredentialsByEmail,
+  create,
+};

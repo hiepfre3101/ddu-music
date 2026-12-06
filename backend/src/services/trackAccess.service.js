@@ -37,4 +37,14 @@ function buildListedTrackWhere(user) {
   return where;
 }
 
-module.exports = { canViewTrack, buildListedTrackWhere };
+/**
+ * Bài trên trang hồ sơ (FR-N2-07): chủ hồ sơ, media, admin thấy mọi bài của người đó
+ * (khớp canViewTrack); người khác chỉ thấy bài đã duyệt theo buildListedTrackWhere.
+ */
+function buildProfileTrackWhere(viewer, ownerId) {
+  const seesAll = hasFullAccess(viewer) || (Boolean(viewer) && viewer.id === ownerId);
+  if (seesAll) return { userId: ownerId };
+  return { ...buildListedTrackWhere(viewer), userId: ownerId };
+}
+
+module.exports = { canViewTrack, buildListedTrackWhere, buildProfileTrackWhere };

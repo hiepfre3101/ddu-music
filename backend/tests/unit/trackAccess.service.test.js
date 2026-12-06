@@ -1,4 +1,8 @@
-const { buildListedTrackWhere, canViewTrack } = require('../../src/services/trackAccess.service');
+const {
+  buildListedTrackWhere,
+  buildProfileTrackWhere,
+  canViewTrack,
+} = require('../../src/services/trackAccess.service');
 
 const OWNER_ID = 100;
 const ROLES = ['follower', 'member', 'leader', 'media', 'event', 'admin'];
@@ -80,5 +84,27 @@ describe('buildListedTrackWhere — điều kiện cho danh sách khám phá', (
       );
       for (const track of listed) expect(canViewTrack(viewer, track)).toBe(true);
     }
+  });
+});
+
+describe('buildProfileTrackWhere — bài trên trang hồ sơ (FR-N2-07)', () => {
+  it('chủ hồ sơ, media, admin: mọi bài của người đó', () => {
+    expect(buildProfileTrackWhere(userOf('member', OWNER_ID), OWNER_ID)).toEqual({
+      userId: OWNER_ID,
+    });
+    expect(buildProfileTrackWhere(userOf('media'), OWNER_ID)).toEqual({ userId: OWNER_ID });
+    expect(buildProfileTrackWhere(userOf('admin'), OWNER_ID)).toEqual({ userId: OWNER_ID });
+  });
+
+  it('khách, member khác, event: chỉ bài đã duyệt theo quyền xem', () => {
+    expect(buildProfileTrackWhere(null, OWNER_ID)).toEqual({
+      status: 'approved',
+      visibility: 'public',
+      userId: OWNER_ID,
+    });
+    expect(buildProfileTrackWhere(userOf('event'), OWNER_ID)).toEqual({
+      status: 'approved',
+      userId: OWNER_ID,
+    });
   });
 });
