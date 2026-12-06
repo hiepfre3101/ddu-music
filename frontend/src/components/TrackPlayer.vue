@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import PlayPauseIcon from '@/components/PlayPauseIcon.vue';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatDuration } from '@/utils/formatTime';
 
@@ -21,19 +22,19 @@ function seekTo(event) {
 </script>
 
 <template>
-  <div class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+  <div class="space-y-3 rounded-xl bg-elevated p-4">
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-lg text-white"
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-xl text-white shadow-lg transition-transform hover:scale-105"
         :aria-label="isPlaying ? 'Tạm dừng' : 'Phát'"
         @click="player.toggle(track)"
       >
-        {{ isPlaying ? '❚❚' : '▶' }}
+        <PlayPauseIcon :playing="isPlaying" />
       </button>
       <input
         type="range"
-        class="flex-1 accent-indigo-600"
+        class="flex-1 accent-brand"
         min="0"
         :max="duration"
         step="0.1"
@@ -41,15 +42,15 @@ function seekTo(event) {
         aria-label="Tua"
         @input="seekTo"
       />
-      <span class="w-24 shrink-0 text-right text-sm tabular-nums text-slate-600">
+      <span class="w-24 shrink-0 text-right text-sm tabular-nums text-neutral-400">
         {{ formatDuration(position) }} / {{ formatDuration(duration) }}
       </span>
     </div>
-    <label class="flex items-center gap-2 text-sm text-slate-600">
+    <label class="flex items-center gap-2 text-sm text-neutral-400">
       Âm lượng
       <input
         type="range"
-        class="w-32 accent-indigo-600"
+        class="w-32 accent-brand"
         min="0"
         max="1"
         step="0.05"
@@ -57,6 +58,6 @@ function seekTo(event) {
         @input="player.setVolume($event.target.value)"
       />
     </label>
-    <p v-if="isCurrent && player.error" class="text-sm text-red-600">{{ player.error }}</p>
+    <p v-if="isCurrent && player.error" class="text-sm text-red-400">{{ player.error }}</p>
   </div>
 </template>

@@ -33,6 +33,10 @@ function selectFile(event) {
   fieldErrors.value = { ...fieldErrors.value, file: validateAudioFile(file.value) };
 }
 
+function formatFileSize(bytes) {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
 function validateAll() {
   const errors = validateTrackForm(form);
   const fileError = validateAudioFile(file.value);
@@ -58,25 +62,40 @@ async function submitUpload() {
 </script>
 
 <template>
-  <form
-    class="space-y-4 rounded-xl bg-white p-5 shadow-sm"
-    novalidate
-    @submit.prevent="submitUpload"
-  >
+  <form class="space-y-4 rounded-xl bg-elevated p-5" novalidate @submit.prevent="submitUpload">
     <FormErrorAlert :message="serverError" />
 
-    <div class="space-y-1">
-      <label for="audio-file" class="block text-sm font-medium text-slate-700">
-        File âm thanh (MP3, M4A, WAV — tối đa {{ MAX_FILE_SIZE_MB }} MB)
-      </label>
-      <input
-        id="audio-file"
-        type="file"
-        accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/wav"
-        class="block w-full text-sm"
-        @change="selectFile"
-      />
-      <p v-if="fieldErrors.file" class="text-sm text-red-600">{{ fieldErrors.file }}</p>
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="audio-file-label" class="text-sm font-medium text-neutral-200">
+          File âm thanh
+          <span class="font-normal text-neutral-400">
+            (MP3, M4A, WAV — tối đa {{ MAX_FILE_SIZE_MB }} MB)
+          </span>
+        </span>
+        <label
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-500 px-4 py-1.5 text-sm font-bold text-white transition hover:scale-105 hover:border-white focus-within:ring-2 focus-within:ring-brand"
+        >
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path
+              d="M11 16V7.83l-3.59 3.58L6 10l6-6 6 6-1.41 1.41L13 7.83V16h-2zm-6 2h14v2H5v-2z"
+            />
+          </svg>
+          {{ file ? 'Đổi file' : 'Chọn file' }}
+          <input
+            id="audio-file"
+            type="file"
+            accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/wav"
+            class="sr-only"
+            aria-labelledby="audio-file-label"
+            @change="selectFile"
+          />
+        </label>
+      </div>
+      <p class="truncate text-sm" :class="file ? 'text-white' : 'text-neutral-500'">
+        {{ file ? `${file.name} · ${formatFileSize(file.size)}` : 'Chưa chọn file' }}
+      </p>
+      <p v-if="fieldErrors.file" class="text-sm text-red-400">{{ fieldErrors.file }}</p>
     </div>
 
     <FormTextField v-model="form.title" label="Tiêu đề" :error="fieldErrors.title" />
@@ -105,16 +124,16 @@ async function submitUpload() {
     />
 
     <div v-if="isUploading" class="space-y-1" aria-live="polite">
-      <div class="h-2 w-full overflow-hidden rounded bg-slate-200">
-        <div class="h-full bg-indigo-600 transition-all" :style="{ width: `${progress}%` }" />
+      <div class="h-2 w-full overflow-hidden rounded bg-neutral-600">
+        <div class="h-full bg-brand-gradient transition-all" :style="{ width: `${progress}%` }" />
       </div>
-      <p class="text-sm text-slate-600">Đang tải lên... {{ progress }}%</p>
+      <p class="text-sm text-neutral-400">Đang tải lên... {{ progress }}%</p>
     </div>
 
     <button
       type="submit"
       :disabled="isUploading"
-      class="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white disabled:opacity-60"
+      class="w-full rounded-full bg-brand-gradient py-2.5 font-bold text-white disabled:opacity-60"
     >
       {{ isUploading ? 'Đang tải lên...' : 'Tải lên' }}
     </button>

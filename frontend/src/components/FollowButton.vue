@@ -31,12 +31,14 @@ async function toggleFollow() {
     <button
       type="button"
       class="rounded-lg px-4 py-1.5 font-medium disabled:opacity-60"
-      :class="isFollowing ? 'border border-slate-300 text-slate-700' : 'bg-indigo-600 text-white'"
+      :class="
+        isFollowing ? 'border border-neutral-600 text-neutral-200' : 'bg-brand-gradient text-white'
+      "
       :disabled="isSending"
       @click="toggleFollow"
     >
       {{ isFollowing ? 'Đang theo dõi' : 'Theo dõi' }}
     </button>
-    <span v-if="errorMessage" class="text-red-600">{{ errorMessage }}</span>
+    <span v-if="errorMessage" class="text-red-400">{{ errorMessage }}</span>
   </span>
 </template>

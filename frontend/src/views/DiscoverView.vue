@@ -46,11 +46,11 @@ watch(state, loadTracks, { immediate: true });
 
 <template>
   <section class="space-y-4">
-    <h1 class="text-2xl font-semibold">Khám phá bản thu</h1>
+    <h1 class="text-3xl font-extrabold tracking-tight">Khám phá bản thu</h1>
     <TrackFilterBar v-model="filters" />
     <FormErrorAlert :message="errorMessage" />
-    <p v-if="isLoading" class="text-slate-500">Đang tải...</p>
-    <p v-else-if="!errorMessage && tracks.length === 0" class="text-slate-500">
+    <p v-if="isLoading" class="text-neutral-400">Đang tải...</p>
+    <p v-else-if="!errorMessage && tracks.length === 0" class="text-neutral-400">
       Chưa có bản thu nào phù hợp.
     </p>
     <div v-else class="space-y-2">

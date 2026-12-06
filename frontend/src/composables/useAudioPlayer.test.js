@@ -53,6 +53,18 @@ beforeEach(() => {
 });
 
 describe('useAudioPlayer — phát, dừng (FR-N2-03)', () => {
+  it('unload(): dừng phát và bỏ bài hiện tại (bài vừa bị xóa)', async () => {
+    await player.play(TRACK_A);
+    audio.playUntil(3);
+
+    player.unload();
+
+    expect(player.isPlaying.value).toBe(false);
+    expect(player.currentTrack.value).toBeNull();
+    expect(player.currentTime.value).toBe(0);
+    expect(player.duration.value).toBe(0);
+  });
+
   it('play(track): nạp URL, preload metadata, chuyển sang đang phát', async () => {
     await player.play(TRACK_A);
 

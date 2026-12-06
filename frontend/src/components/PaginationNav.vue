@@ -9,7 +9,7 @@ const page = defineModel({ type: Number, required: true });
   <nav v-if="totalPages > 1" class="flex items-center justify-center gap-3 text-sm">
     <button
       type="button"
-      class="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
+      class="rounded-lg border border-neutral-600 px-3 py-1.5 disabled:opacity-40"
       :disabled="page <= 1"
       @click="page -= 1"
     >
@@ -18,7 +18,7 @@ const page = defineModel({ type: Number, required: true });
     <span>Trang {{ page }} / {{ totalPages }}</span>
     <button
       type="button"
-      class="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
+      class="rounded-lg border border-neutral-600 px-3 py-1.5 disabled:opacity-40"
       :disabled="page >= totalPages"
       @click="page += 1"
     >

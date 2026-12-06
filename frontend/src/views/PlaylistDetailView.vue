@@ -68,36 +68,36 @@ watch(
 <template>
   <section class="mx-auto w-full max-w-2xl space-y-4">
     <FormErrorAlert :message="errorMessage" />
-    <p v-if="!playlist && !errorMessage" class="text-slate-500">Đang tải...</p>
+    <p v-if="!playlist && !errorMessage" class="text-neutral-400">Đang tải...</p>
 
     <template v-if="playlist">
       <header class="space-y-2">
         <form v-if="isOwner" class="flex gap-2" novalidate @submit.prevent="saveName">
           <input
             v-model="editName"
-            class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-lg font-semibold"
+            class="min-w-0 flex-1 rounded-lg border border-neutral-600 px-3 py-2 text-lg font-semibold"
             aria-label="Tên playlist"
           />
-          <button type="submit" class="rounded-lg border border-slate-300 px-3 text-sm">
+          <button type="submit" class="rounded-lg border border-neutral-600 px-3 text-sm">
             Đổi tên
           </button>
         </form>
-        <h1 v-else class="text-2xl font-semibold">{{ playlist.name }}</h1>
-        <p class="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <h1 v-else class="text-3xl font-extrabold tracking-tight">{{ playlist.name }}</h1>
+        <p class="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
           {{ playlist.owner.displayName }} · {{ playlist.tracks.length }} bài ·
           {{ playlist.isPublic ? 'Công khai' : 'Riêng tư' }}
           <template v-if="isOwner">
-            <button type="button" class="text-indigo-600 hover:underline" @click="togglePublic">
+            <button type="button" class="text-brand hover:underline" @click="togglePublic">
               {{ playlist.isPublic ? 'Chuyển riêng tư' : 'Chuyển công khai' }}
             </button>
-            <button type="button" class="text-red-600 hover:underline" @click="removePlaylist">
+            <button type="button" class="text-red-400 hover:underline" @click="removePlaylist">
               Xóa playlist
             </button>
           </template>
         </p>
       </header>
 
-      <p v-if="playlist.tracks.length === 0" class="text-slate-500">Playlist chưa có bài nào.</p>
+      <p v-if="playlist.tracks.length === 0" class="text-neutral-400">Playlist chưa có bài nào.</p>
       <PlaylistTrackList
         :tracks="playlist.tracks"
         :editable="isOwner"

@@ -38,16 +38,23 @@ function logout() {
 </script>
 
 <template>
-  <header class="relative border-b border-slate-200 bg-white">
-    <div class="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4">
-      <RouterLink to="/" class="shrink-0 text-lg font-bold text-indigo-600"
-        >DDU Music Hub</RouterLink
+  <header class="sticky top-0 z-30 bg-black">
+    <div class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4">
+      <RouterLink
+        to="/"
+        class="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-white"
       >
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-gradient text-white"
+          >♪</span
+        >
+        <span>DDU<span class="hidden sm:inline"> Music Hub</span></span>
+      </RouterLink>
 
       <template v-if="authStore.isAuthenticated">
         <button
           type="button"
-          class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 md:hidden"
+          class="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-600 text-neutral-200 md:hidden"
           :aria-expanded="isMenuOpen"
           aria-controls="main-menu"
           aria-label="Mở menu"
@@ -58,26 +65,26 @@ function logout() {
         <nav
           id="main-menu"
           :class="isMenuOpen ? 'flex' : 'hidden'"
-          class="absolute inset-x-0 top-14 z-20 flex-col gap-1 border-b border-slate-200 bg-white px-4 py-3 text-sm shadow-md md:static md:flex md:flex-row md:items-center md:gap-3 md:border-0 md:p-0 md:shadow-none"
+          class="absolute inset-x-0 top-14 z-20 flex-col gap-1 border-b border-neutral-800 bg-black px-4 py-3 text-sm shadow-md md:static md:flex md:flex-row md:items-center md:gap-3 md:border-0 md:p-0 md:shadow-none"
         >
           <RouterLink
             v-for="link in navLinks"
             :key="link.to"
             :to="link.to"
-            class="rounded-lg px-2 py-2 font-medium text-slate-700 hover:text-indigo-600 md:p-0"
+            class="rounded-lg px-2 py-2 font-medium text-neutral-200 hover:text-white hover:underline md:p-0"
           >
             {{ link.label }}
           </RouterLink>
           <RouterLink
             :to="{ name: 'user-profile', params: { id: authStore.user.id } }"
-            class="truncate rounded-lg px-2 py-2 text-slate-700 hover:text-indigo-600 md:max-w-48 md:p-0"
+            class="truncate rounded-lg px-2 py-2 text-neutral-200 hover:text-white hover:underline md:max-w-48 md:p-0"
           >
             {{ authStore.user.displayName }}
-            <span class="text-slate-400">· {{ ROLE_LABELS[authStore.user.role] }}</span>
+            <span class="text-neutral-500">· {{ ROLE_LABELS[authStore.user.role] }}</span>
           </RouterLink>
           <button
             type="button"
-            class="rounded-lg border border-slate-300 px-3 py-2 text-left font-medium text-slate-700 hover:bg-slate-50 md:py-1.5"
+            class="rounded-lg border border-neutral-600 px-3 py-2 text-left font-medium text-neutral-200 hover:bg-highlight md:py-1.5"
             @click="logout"
           >
             Đăng xuất
@@ -86,12 +93,15 @@ function logout() {
       </template>
 
       <nav v-else class="flex items-center gap-2 text-sm font-medium">
-        <RouterLink to="/login" class="px-2 py-1.5 text-slate-700 hover:text-indigo-600">
+        <RouterLink
+          to="/login"
+          class="px-2 py-1.5 text-neutral-200 hover:text-white hover:underline"
+        >
           Đăng nhập
         </RouterLink>
         <RouterLink
           to="/register"
-          class="rounded-lg bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-700"
+          class="rounded-full bg-brand-gradient px-3 py-1.5 text-white hover:brightness-125 hover:scale-105"
         >
           Đăng ký
         </RouterLink>

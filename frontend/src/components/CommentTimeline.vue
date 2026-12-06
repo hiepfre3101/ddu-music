@@ -12,12 +12,12 @@ const emit = defineEmits(['seek']);
 
 <template>
   <div class="relative h-4 w-full" aria-label="Dấu mốc bình luận">
-    <div class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-slate-200" />
+    <div class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-neutral-600" />
     <button
       v-for="comment in comments"
       :key="comment.id"
       type="button"
-      class="absolute top-0 h-4 w-2 -translate-x-1/2 rounded-sm bg-amber-400 hover:bg-amber-600"
+      class="absolute top-0 h-4 w-2 -translate-x-1/2 rounded-sm bg-white hover:bg-brand"
       :style="{ left: `${toMarkerPercent(comment.timestampSec, durationSec)}%` }"
       :title="`${formatDuration(comment.timestampSec)} · ${comment.author.displayName}: ${comment.content}`"
       :aria-label="`Tua tới ${formatDuration(comment.timestampSec)}`"

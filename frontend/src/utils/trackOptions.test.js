@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_FILE_SIZE_BYTES, validateAudioFile, validateTrackForm } from './trackOptions';
+import {
+  MAX_FILE_SIZE_BYTES,
+  canDeleteTrack,
+  validateAudioFile,
+  validateTrackForm,
+} from './trackOptions';
 
 const fileOf = (name, size = 1000) => ({ name, size });
 
@@ -53,5 +58,19 @@ describe('validateTrackForm', () => {
 
     expect(errors.title).toMatch(/150/);
     expect(errors.description).toMatch(/1000/);
+  });
+});
+
+describe('canDeleteTrack — quyền xóa bản thu (FR-N2-09)', () => {
+  const track = { id: 9, owner: { id: 100 } };
+
+  it.each([
+    ['khách', null, false],
+    ['chủ bài', { id: 100, role: 'member' }, true],
+    ['admin', { id: 1, role: 'admin' }, true],
+    ['media (không phải chủ bài)', { id: 2, role: 'media' }, false],
+    ['member khác', { id: 3, role: 'member' }, false],
+  ])('%s → %s', (_label, user, expected) => {
+    expect(canDeleteTrack(user, track)).toBe(expected);
   });
 });

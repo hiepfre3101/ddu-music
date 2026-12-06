@@ -39,7 +39,7 @@ async function toggleLike() {
       :class="
         track.likedByMe
           ? 'border-pink-300 bg-pink-50 text-pink-700'
-          : 'border-slate-300 text-slate-700'
+          : 'border-neutral-600 text-neutral-200'
       "
       :aria-pressed="track.likedByMe"
       :disabled="isSending"
@@ -50,10 +50,10 @@ async function toggleLike() {
     <RouterLink
       v-else
       :to="{ name: 'login', query: { redirect: route.fullPath } }"
-      class="text-slate-600 hover:text-indigo-600"
+      class="text-neutral-400 hover:text-white hover:underline"
     >
       ♡ {{ track.likeCount }} · Đăng nhập để thích
     </RouterLink>
-    <span v-if="errorMessage" class="text-red-600">{{ errorMessage }}</span>
+    <span v-if="errorMessage" class="text-red-400">{{ errorMessage }}</span>
   </div>
 </template>

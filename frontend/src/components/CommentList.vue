@@ -63,30 +63,30 @@ async function removeComment(comment) {
         v-model="content"
         rows="2"
         :maxlength="MAX_COMMENT_LENGTH + 50"
-        class="block w-full rounded-lg border border-slate-300 px-3 py-2"
+        class="block w-full rounded-lg border border-neutral-600 px-3 py-2"
         placeholder="Viết bình luận tại mốc đang nghe..."
       />
       <div class="flex items-center justify-between gap-2 text-sm">
-        <span class="text-slate-500">Tại mốc {{ formatDuration(currentTimestamp) }}</span>
+        <span class="text-neutral-400">Tại mốc {{ formatDuration(currentTimestamp) }}</span>
         <button
           type="submit"
           :disabled="isSending"
-          class="rounded-lg bg-indigo-600 px-4 py-1.5 font-medium text-white disabled:opacity-60"
+          class="rounded-full bg-brand-gradient px-4 py-1.5 font-bold text-white disabled:opacity-60"
         >
           Gửi
         </button>
       </div>
     </form>
-    <p v-else class="text-sm text-slate-500">Đăng nhập để bình luận.</p>
-    <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
+    <p v-else class="text-sm text-neutral-400">Đăng nhập để bình luận.</p>
+    <p v-if="errorMessage" class="text-sm text-red-400">{{ errorMessage }}</p>
 
     <ul class="space-y-2">
-      <li v-for="comment in comments" :key="comment.id" class="rounded-lg bg-white p-3 shadow-sm">
+      <li v-for="comment in comments" :key="comment.id" class="rounded-lg bg-highlight p-3">
         <div class="flex items-center justify-between gap-2 text-sm">
           <span>
             <button
               type="button"
-              class="font-mono text-indigo-600 hover:underline"
+              class="font-mono text-brand hover:underline"
               @click="emit('seek', comment.timestampSec)"
             >
               {{ formatDuration(comment.timestampSec) }}
@@ -96,13 +96,13 @@ async function removeComment(comment) {
           <button
             v-if="canDeleteComment(authStore.user, comment)"
             type="button"
-            class="text-slate-500 hover:text-red-600"
+            class="text-neutral-400 hover:text-red-600"
             @click="removeComment(comment)"
           >
             Xóa
           </button>
         </div>
-        <p class="mt-1 whitespace-pre-line text-slate-700">{{ comment.content }}</p>
+        <p class="mt-1 whitespace-pre-line text-neutral-200">{{ comment.content }}</p>
       </li>
     </ul>
   </section>

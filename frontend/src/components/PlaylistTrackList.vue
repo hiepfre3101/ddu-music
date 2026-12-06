@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import PlayPauseIcon from '@/components/PlayPauseIcon.vue';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatDuration } from '@/utils/formatTime';
 import { moveItem } from '@/utils/playlistOrder';
@@ -36,29 +37,31 @@ function dropOn(index) {
     <li
       v-for="(track, index) in tracks"
       :key="track.id"
-      class="flex items-center gap-2 rounded-xl bg-white p-3 shadow-sm"
+      class="flex items-center gap-2 rounded-xl bg-elevated p-3"
       :draggable="editable"
       @dragstart="dragIndex = index"
       @dragover.prevent
       @drop="dropOn(index)"
     >
-      <span class="w-6 shrink-0 text-center text-sm text-slate-400">{{ index + 1 }}</span>
+      <span class="w-6 shrink-0 text-center text-sm text-neutral-500">{{ index + 1 }}</span>
       <button
         type="button"
-        class="h-9 w-9 shrink-0 rounded-full bg-indigo-600 text-white"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white"
         aria-label="Phát"
         @click="player.play(track)"
       >
-        ▶
+        <PlayPauseIcon />
       </button>
       <RouterLink
         :to="{ name: 'track-detail', params: { id: track.id } }"
-        class="min-w-0 flex-1 truncate hover:text-indigo-600"
+        class="min-w-0 flex-1 truncate hover:text-white hover:underline"
       >
         {{ track.title }}
-        <span class="text-sm text-slate-500">· {{ track.owner.displayName }}</span>
+        <span class="text-sm text-neutral-400">· {{ track.owner.displayName }}</span>
       </RouterLink>
-      <span class="hidden shrink-0 text-xs text-slate-500 sm:inline">{{ formatDuration(track.durationSec) }}</span>
+      <span class="hidden shrink-0 text-xs text-neutral-400 sm:inline">{{
+        formatDuration(track.durationSec)
+      }}</span>
       <template v-if="editable">
         <button
           type="button"
@@ -80,7 +83,7 @@ function dropOn(index) {
         </button>
         <button
           type="button"
-          class="px-2 py-1 text-slate-500 hover:text-red-600"
+          class="px-2 py-1 text-neutral-400 hover:text-red-600"
           @click="emit('remove', track.id)"
         >
           Bớt

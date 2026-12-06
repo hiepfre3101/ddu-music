@@ -45,11 +45,11 @@ watch(page, loadProfile);
 <template>
   <section class="mx-auto w-full max-w-2xl space-y-4">
     <FormErrorAlert :message="errorMessage" />
-    <p v-if="!profile && !errorMessage" class="text-slate-500">Đang tải...</p>
+    <p v-if="!profile && !errorMessage" class="text-neutral-400">Đang tải...</p>
     <template v-if="profile">
       <UserProfileHeader :profile="profile" @follow-change="applyFollow" />
       <h2 class="text-lg font-semibold">Bản thu</h2>
-      <p v-if="profile.tracks.length === 0" class="text-slate-500">Chưa có bản thu nào.</p>
+      <p v-if="profile.tracks.length === 0" class="text-neutral-400">Chưa có bản thu nào.</p>
       <div class="space-y-2">
         <TrackCard v-for="track in profile.tracks" :key="track.id" :track="track" />
       </div>

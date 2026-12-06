@@ -25,7 +25,7 @@ const SELECTS = [
       <span class="sr-only">{{ select.label }}</span>
       <select
         :value="filters[select.key]"
-        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+        class="w-full rounded-lg border border-neutral-600 bg-highlight px-3 py-2"
         @change="updateFilter(select.key, $event.target.value)"
       >
         <option value="">{{ select.allLabel }}</option>
@@ -38,7 +38,7 @@ const SELECTS = [
       <span class="sr-only">Sắp xếp</span>
       <select
         :value="filters.sort"
-        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+        class="w-full rounded-lg border border-neutral-600 bg-highlight px-3 py-2"
         @change="updateFilter('sort', $event.target.value)"
       >
         <option v-for="(text, value) in SORT_LABELS" :key="value" :value="value">

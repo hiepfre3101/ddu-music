@@ -32,8 +32,8 @@ watch(page, loadFeed, { immediate: true });
 <template>
   <div class="space-y-3">
     <FormErrorAlert :message="errorMessage" />
-    <p v-if="isLoading" class="text-slate-500">Đang tải...</p>
-    <p v-else-if="!errorMessage && tracks.length === 0" class="text-slate-500">
+    <p v-if="isLoading" class="text-neutral-400">Đang tải...</p>
+    <p v-else-if="!errorMessage && tracks.length === 0" class="text-neutral-400">
       Chưa có bản thu mới. Hãy theo dõi thêm thành viên CLB nhé!
     </p>
     <div class="space-y-2">

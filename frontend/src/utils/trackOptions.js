@@ -72,3 +72,9 @@ export const SORT_LABELS = Object.freeze({
   newest: 'Mới nhất',
   popular: 'Nhiều lượt nghe',
 });
+
+/** FR-N2-09: chủ bài hoặc admin được xóa bản thu (khớp track.service.deleteTrack). */
+export function canDeleteTrack(user, track) {
+  if (!user || !track) return false;
+  return track.owner.id === user.id || user.role === 'admin';
+}

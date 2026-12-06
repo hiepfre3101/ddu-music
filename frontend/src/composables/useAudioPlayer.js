@@ -61,7 +61,7 @@ function bindAudioEvents(audio, state, counter) {
   });
 }
 
-/** load, play, pause, toggle. */
+/** load, play, pause, toggle, unload. */
 function createPlaybackControls(audio, state, counter) {
   const { currentTrack, isPlaying, error } = state;
 
@@ -94,13 +94,22 @@ function createPlaybackControls(audio, state, counter) {
     isPlaying.value = false;
   }
 
+  /** Bỏ bài hiện tại (ví dụ bài vừa bị xóa): dừng phát, ẩn MiniPlayerBar. */
+  function unload() {
+    pause();
+    currentTrack.value = null;
+    state.currentTime.value = 0;
+    state.duration.value = 0;
+    counter.reset();
+  }
+
   function toggle(track) {
     const isSameTrack = !track || currentTrack.value?.id === track.id;
     if (isSameTrack && isPlaying.value) return pause();
     return play(track);
   }
 
-  return { load, play, pause, toggle };
+  return { load, play, pause, toggle, unload };
 }
 
 /** seek (giây), setVolume (0–1). */
