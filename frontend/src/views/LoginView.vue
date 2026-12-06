@@ -36,15 +36,11 @@ async function submitLogin() {
 <template>
   <section class="mx-auto w-full max-w-sm space-y-6 py-6">
     <header class="space-y-1 text-center">
-      <h1 class="text-2xl font-semibold">Đăng nhập</h1>
-      <p class="text-sm text-slate-600">Chào mừng bạn quay lại DDU Music Hub</p>
+      <h1 class="text-3xl font-extrabold tracking-tight">Đăng nhập</h1>
+      <p class="text-sm text-neutral-400">Chào mừng bạn quay lại DDU Music Hub</p>
     </header>
 
-    <form
-      class="space-y-4 rounded-xl bg-white p-5 shadow-sm"
-      novalidate
-      @submit.prevent="submitLogin"
-    >
+    <form class="space-y-4 rounded-xl bg-elevated p-5" novalidate @submit.prevent="submitLogin">
       <FormErrorAlert :message="serverError" />
       <FormTextField
         v-model="form.email"
@@ -63,18 +59,15 @@ async function submitLogin() {
       <button
         type="submit"
         :disabled="isSubmitting"
-        class="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+        class="w-full rounded-full bg-brand py-2.5 font-bold text-black hover:bg-brand-hover hover:scale-105 disabled:opacity-60"
       >
         {{ isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập' }}
       </button>
     </form>
 
-    <p class="text-center text-sm text-slate-600">
+    <p class="text-center text-sm text-neutral-400">
       Chưa có tài khoản?
-      <RouterLink
-        :to="{ name: 'register', query: route.query }"
-        class="text-indigo-600 hover:underline"
-      >
+      <RouterLink :to="{ name: 'register', query: route.query }" class="text-brand hover:underline">
         Đăng ký
       </RouterLink>
     </p>

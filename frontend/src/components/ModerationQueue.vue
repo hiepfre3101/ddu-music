@@ -41,17 +41,13 @@ onMounted(loadQueue);
 <template>
   <div class="space-y-3">
     <FormErrorAlert :message="errorMessage" />
-    <p v-if="isLoading" class="text-slate-600">Đang tải danh sách...</p>
-    <p v-else-if="tracks.length === 0" class="text-slate-600">Không có bài nào đang chờ duyệt.</p>
+    <p v-if="isLoading" class="text-neutral-400">Đang tải danh sách...</p>
+    <p v-else-if="tracks.length === 0" class="text-neutral-400">Không có bài nào đang chờ duyệt.</p>
 
-    <article
-      v-for="track in tracks"
-      :key="track.id"
-      class="space-y-2 rounded-xl bg-white p-4 shadow-sm"
-    >
+    <article v-for="track in tracks" :key="track.id" class="space-y-2 rounded-xl bg-elevated p-4">
       <header>
         <h2 class="font-semibold">{{ track.title }}</h2>
-        <p class="text-sm text-slate-600">
+        <p class="text-sm text-neutral-400">
           {{ track.owner.displayName }} · {{ GENRE_LABELS[track.genre] }} ·
           {{ VISIBILITY_LABELS[track.visibility] }}
         </p>
@@ -61,7 +57,7 @@ onMounted(loadQueue);
         <button
           type="button"
           :disabled="busyTrackId === track.id"
-          class="flex-1 rounded-lg bg-green-600 py-2 text-sm font-medium text-white disabled:opacity-60"
+          class="flex-1 rounded-full bg-brand py-2 text-sm font-bold text-black disabled:opacity-60"
           @click="decide(track, 'approved')"
         >
           Duyệt

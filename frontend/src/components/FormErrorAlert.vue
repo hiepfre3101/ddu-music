@@ -8,7 +8,7 @@ defineProps({
   <p
     v-if="message"
     role="alert"
-    class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+    class="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300"
   >
     {{ message }}
   </p>

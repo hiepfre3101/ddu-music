@@ -1,1 +1,23 @@
 @import 'tailwindcss';
+
+/* Giao diện tối, màu nhấn xanh lá (NFR-01) */
+@theme {
+  --color-brand: #1ed760;
+  --color-brand-hover: #3be477;
+  --color-base: #121212;
+  --color-elevated: #181818;
+  --color-highlight: #282828;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-black font-sans text-white antialiased;
+}
+
+input::placeholder,
+textarea::placeholder {
+  @apply text-neutral-500;
+}

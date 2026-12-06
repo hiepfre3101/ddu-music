@@ -15,7 +15,7 @@ const inputId = useId();
 
 <template>
   <div class="space-y-1">
-    <label :for="inputId" class="block text-sm font-medium text-slate-700">{{ label }}</label>
+    <label :for="inputId" class="block text-sm font-medium text-neutral-200">{{ label }}</label>
     <input
       :id="inputId"
       v-model="model"
@@ -23,10 +23,10 @@ const inputId = useId();
       :autocomplete="autocomplete"
       :aria-invalid="Boolean(error)"
       :aria-describedby="error || hint ? `${inputId}-msg` : undefined"
-      class="block w-full rounded-lg border px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-indigo-500"
-      :class="error ? 'border-red-400' : 'border-slate-300'"
+      class="block w-full rounded-lg border px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-brand"
+      :class="error ? 'border-red-400' : 'border-neutral-600'"
     />
-    <p v-if="error" :id="`${inputId}-msg`" class="text-sm text-red-600">{{ error }}</p>
-    <p v-else-if="hint" :id="`${inputId}-msg`" class="text-sm text-slate-500">{{ hint }}</p>
+    <p v-if="error" :id="`${inputId}-msg`" class="text-sm text-red-400">{{ error }}</p>
+    <p v-else-if="hint" :id="`${inputId}-msg`" class="text-sm text-neutral-400">{{ hint }}</p>
   </div>
 </template>

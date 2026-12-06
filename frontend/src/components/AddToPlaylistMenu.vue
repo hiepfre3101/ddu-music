@@ -41,7 +41,7 @@ async function addToPlaylist() {
   <div class="flex flex-wrap items-center gap-2 text-sm">
     <select
       v-model="selectedId"
-      class="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+      class="rounded-lg border border-neutral-600 bg-highlight px-2 py-1.5"
       aria-label="Chọn playlist"
       @focus="openMenu"
       @pointerdown="openMenu"
@@ -53,12 +53,12 @@ async function addToPlaylist() {
     </select>
     <button
       type="button"
-      class="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
+      class="rounded-lg border border-neutral-600 px-3 py-1.5 disabled:opacity-40"
       :disabled="!selectedId"
       @click="addToPlaylist"
     >
       Thêm
     </button>
-    <span v-if="message" :class="isError ? 'text-red-600' : 'text-green-700'">{{ message }}</span>
+    <span v-if="message" :class="isError ? 'text-red-400' : 'text-green-300'">{{ message }}</span>
   </div>
 </template>

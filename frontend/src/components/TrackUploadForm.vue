@@ -58,15 +58,11 @@ async function submitUpload() {
 </script>
 
 <template>
-  <form
-    class="space-y-4 rounded-xl bg-white p-5 shadow-sm"
-    novalidate
-    @submit.prevent="submitUpload"
-  >
+  <form class="space-y-4 rounded-xl bg-elevated p-5" novalidate @submit.prevent="submitUpload">
     <FormErrorAlert :message="serverError" />
 
     <div class="space-y-1">
-      <label for="audio-file" class="block text-sm font-medium text-slate-700">
+      <label for="audio-file" class="block text-sm font-medium text-neutral-200">
         File âm thanh (MP3, M4A, WAV — tối đa {{ MAX_FILE_SIZE_MB }} MB)
       </label>
       <input
@@ -76,7 +72,7 @@ async function submitUpload() {
         class="block w-full text-sm"
         @change="selectFile"
       />
-      <p v-if="fieldErrors.file" class="text-sm text-red-600">{{ fieldErrors.file }}</p>
+      <p v-if="fieldErrors.file" class="text-sm text-red-400">{{ fieldErrors.file }}</p>
     </div>
 
     <FormTextField v-model="form.title" label="Tiêu đề" :error="fieldErrors.title" />
@@ -105,16 +101,16 @@ async function submitUpload() {
     />
 
     <div v-if="isUploading" class="space-y-1" aria-live="polite">
-      <div class="h-2 w-full overflow-hidden rounded bg-slate-200">
-        <div class="h-full bg-indigo-600 transition-all" :style="{ width: `${progress}%` }" />
+      <div class="h-2 w-full overflow-hidden rounded bg-neutral-600">
+        <div class="h-full bg-brand transition-all" :style="{ width: `${progress}%` }" />
       </div>
-      <p class="text-sm text-slate-600">Đang tải lên... {{ progress }}%</p>
+      <p class="text-sm text-neutral-400">Đang tải lên... {{ progress }}%</p>
     </div>
 
     <button
       type="submit"
       :disabled="isUploading"
-      class="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white disabled:opacity-60"
+      class="w-full rounded-full bg-brand py-2.5 font-bold text-black disabled:opacity-60"
     >
       {{ isUploading ? 'Đang tải lên...' : 'Tải lên' }}
     </button>

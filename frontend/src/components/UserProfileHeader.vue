@@ -17,11 +17,11 @@ const canFollow = computed(
 </script>
 
 <template>
-  <header class="space-y-2 rounded-xl bg-white p-4 shadow-sm">
+  <header class="space-y-2 rounded-xl bg-elevated p-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h1 class="text-2xl font-semibold">{{ profile.displayName }}</h1>
-        <p class="text-sm text-slate-500">{{ ROLE_LABELS[profile.role] }}</p>
+        <h1 class="text-3xl font-extrabold tracking-tight">{{ profile.displayName }}</h1>
+        <p class="text-sm text-neutral-400">{{ ROLE_LABELS[profile.role] }}</p>
       </div>
       <FollowButton
         v-if="canFollow"
@@ -30,10 +30,10 @@ const canFollow = computed(
         @change="emit('follow-change', $event)"
       />
     </div>
-    <p class="text-sm text-slate-700">
+    <p class="text-sm text-neutral-200">
       <strong>{{ profile.followerCount }}</strong> người theo dõi ·
       <strong>{{ profile.followingCount }}</strong> đang theo dõi
     </p>
-    <p v-if="profile.bio" class="whitespace-pre-line text-slate-600">{{ profile.bio }}</p>
+    <p v-if="profile.bio" class="whitespace-pre-line text-neutral-400">{{ profile.bio }}</p>
   </header>
 </template>
