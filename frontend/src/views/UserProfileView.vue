@@ -45,6 +45,7 @@ watch(page, loadProfile);
 <template>
   <section class="mx-auto w-full max-w-2xl space-y-4">
     <FormErrorAlert :message="errorMessage" />
+    <p v-if="!profile && !errorMessage" class="text-slate-500">Đang tải...</p>
     <template v-if="profile">
       <UserProfileHeader :profile="profile" @follow-change="applyFollow" />
       <h2 class="text-lg font-semibold">Bản thu</h2>
