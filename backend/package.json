@@ -21,7 +21,8 @@
     "db:reset": "prisma migrate reset --force --skip-seed && npm run seed",
     "db:test:deploy": "node scripts/withTestEnv.js prisma migrate deploy",
     "seed": "node prisma/seed.js",
-    "fixtures": "node scripts/generateFixtures.js"
+    "fixtures": "node scripts/generateFixtures.js",
+    "postman:build": "node scripts/buildPostmanCollection.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
