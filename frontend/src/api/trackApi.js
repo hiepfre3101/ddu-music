@@ -26,3 +26,18 @@ export function updateTrack(id, changes) {
 export function deleteTrack(id) {
   return httpClient.delete(`/tracks/${id}`);
 }
+
+// FR-N2-02: { genre, instrumentGroup, sort, page }; bỏ tham số rỗng
+export function listTracks(filters = {}) {
+  const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
+  return httpClient.get('/tracks', { params });
+}
+
+// FR-N2-03
+export function getTrack(id) {
+  return httpClient.get(`/tracks/${id}`);
+}
+
+export function recordPlay(id) {
+  return httpClient.post(`/tracks/${id}/plays`);
+}

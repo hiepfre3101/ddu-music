@@ -159,6 +159,56 @@ Thứ bậc vai trò: `follower` < `member` < `leader` < `media` | `event` < `ad
 
 `audioUrl` là URL Cloudinary (`STORAGE_DRIVER=cloudinary`) hoặc `/uploads/...` do backend phục vụ (`STORAGE_DRIVER=local`, hỗ trợ Range request để tua).
 
+### Quyền xem bản thu (`canViewTrack`)
+
+Đặt trong `services/trackAccess.service.js`:
+
+| Bài | Ai xem được |
+|---|---|
+| `public` + `approved` | mọi người, kể cả khách |
+| `internal` + `approved` | từ `member` trở lên |
+| `pending`, `rejected`, `hidden` | chỉ chủ bài, `media`, `admin` |
+| mọi bài | chủ bài, `media`, `admin` luôn xem được |
+
+Không có quyền xem thì API trả `NOT_FOUND` (không để lộ sự tồn tại của bài nội bộ hoặc chưa duyệt).
+
+### GET /tracks?genre=&instrumentGroup=&sort=newest|popular&page=1 — FR-N2-02
+
+Không bắt buộc đăng nhập (gửi token thì thấy thêm bài nội bộ; token sai → `UNAUTHORIZED`).
+
+| Tham số | Giá trị | Mặc định |
+|---|---|---|
+| `genre` | enum thể loại; rỗng = tất cả | — |
+| `instrumentGroup` | enum nhóm nhạc cụ; rỗng = tất cả | — |
+| `sort` | `newest` (mới nhất) hoặc `popular` (nhiều lượt nghe, bằng nhau thì mới hơn trước) | `newest` |
+| `page` | số nguyên ≥ 1 | 1 |
+
+Danh sách **chỉ gồm bài `approved`**: khách và `follower` thấy bài `public`; từ `member` trở lên thấy thêm bài `internal`. Bài chờ duyệt / bị từ chối không lên danh sách chung (xem ở trang duyệt bài hoặc chi tiết). 20 bài/trang.
+
+Response `200`: mảng đối tượng bản thu + `meta` phân trang. Lỗi: `VALIDATION_ERROR`, `UNAUTHORIZED`.
+
+### GET /tracks/:id — FR-N2-03
+
+Không bắt buộc đăng nhập; theo `canViewTrack`. Response `200`: đối tượng bản thu.
+
+Lỗi: `NOT_FOUND` (không tồn tại hoặc không có quyền xem), `VALIDATION_ERROR` (id không phải số nguyên dương), `UNAUTHORIZED` (token sai).
+
+### POST /tracks/:id/plays — FR-N2-03
+
+Ghi 1 lượt nghe. Client (`useAudioPlayer`) gọi khi người dùng **đã nghe thực sự đủ 10 giây** (không tính đoạn tua qua, không tính lúc tạm dừng). Không cần body.
+
+- Đã đăng nhập: chống trùng theo người dùng; khách: theo IP (lưu SHA-256 của IP trộn secret, không lưu IP thô). Server tin `X-Forwarded-For` từ proxy chạy cùng máy (`trust proxy: loopback`).
+- Cùng người (hoặc IP) nghe lại cùng bài trong 30 phút → không cộng.
+- Lượt nghe được ghi vào `play_events` và tăng `play_count` trong cùng transaction.
+
+Response `200`:
+
+```json
+{ "success": true, "data": { "counted": true, "playCount": 87 } }
+```
+
+`counted: false` khi bị chống trùng (`playCount` giữ nguyên). Lỗi: `NOT_FOUND`, `VALIDATION_ERROR`, `UNAUTHORIZED` (token sai).
+
 ### POST /tracks — FR-N2-01
 
 Quyền: `member` trở lên. Body `multipart/form-data`:
@@ -213,4 +263,4 @@ Body: `{ "status": "approved" }` hoặc `{ "status": "rejected" }`. Chỉ duyệ
 
 Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `TRACK_NOT_PENDING` (409).
 
-_Các endpoint còn lại (danh sách/chi tiết bản thu, lượt nghe, thích, bình luận, playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._
+_Các endpoint còn lại (thích, bình luận, playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._

@@ -4,6 +4,7 @@ const {
   INSTRUMENT_GROUPS,
   MAX_DESCRIPTION_LENGTH,
   MAX_TITLE_LENGTH,
+  TRACK_SORTS,
   TRACK_STATUS,
   VISIBILITY,
 } = require('../utils/trackConstants');
@@ -57,12 +58,32 @@ const trackIdParamsSchema = z.object({
     .positive({ error: 'Mã bản thu không hợp lệ' }),
 });
 
+const pageField = z.coerce
+  .number({ error: 'Số trang không hợp lệ' })
+  .int({ error: 'Số trang không hợp lệ' })
+  .min(1, { error: 'Số trang không hợp lệ' })
+  .default(1);
+
+// FR-N2-02: tham số rỗng (vd. ?genre=) coi như không lọc
+const emptyToUndefined = (value) => (value === '' ? undefined : value);
+const listTracksQuerySchema = z.object({
+  genre: z.preprocess(emptyToUndefined, genreField.optional()),
+  instrumentGroup: z.preprocess(emptyToUndefined, instrumentGroupField.optional()),
+  sort: z.preprocess(
+    emptyToUndefined,
+    z
+      .enum(Object.values(TRACK_SORTS), { error: 'Cách sắp xếp phải là newest hoặc popular' })
+      .default(TRACK_SORTS.NEWEST),
+  ),
+  page: pageField,
+});
+
 // FR-N2-10
 const moderationListQuerySchema = z.object({
   status: z
     .enum(Object.values(TRACK_STATUS), { error: 'Trạng thái lọc không hợp lệ' })
     .default(TRACK_STATUS.PENDING),
-  page: z.coerce.number().int().min(1, { error: 'Số trang không hợp lệ' }).default(1),
+  page: pageField,
 });
 
 const moderationReviewSchema = z.object({
@@ -75,6 +96,7 @@ module.exports = {
   createTrackSchema,
   updateTrackSchema,
   trackIdParamsSchema,
+  listTracksQuerySchema,
   moderationListQuerySchema,
   moderationReviewSchema,
 };

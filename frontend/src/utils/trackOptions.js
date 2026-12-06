@@ -67,3 +67,8 @@ export function validateTrackForm({ title, description, genre, instrumentGroup, 
   if (!visibility) errors.visibility = 'Vui lòng chọn phạm vi';
   return errors;
 }
+
+export const SORT_LABELS = Object.freeze({
+  newest: 'Mới nhất',
+  popular: 'Nhiều lượt nghe',
+});

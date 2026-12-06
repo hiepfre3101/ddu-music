@@ -10,6 +10,8 @@ const JSON_BODY_LIMIT = '1mb';
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // Tin X-Forwarded-For từ proxy chạy cùng máy (Vite dev server, reverse proxy) để lấy IP thật của khách
+  app.set('trust proxy', 'loopback');
 
   app.use(requestLogger);
   app.use(express.json({ limit: JSON_BODY_LIMIT }));

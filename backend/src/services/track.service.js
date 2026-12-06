@@ -4,8 +4,15 @@ const storage = require('../storage/storage');
 const trackRepository = require('../repositories/track.repository');
 const { probeAudio } = require('../utils/audioProbe');
 const { ROLES } = require('../utils/roles');
-const { TRACK_STATUS, VISIBILITY } = require('../utils/trackConstants');
+const { buildPaginationMeta, toSkipTake } = require('../utils/pagination');
+const { TRACK_SORTS, TRACK_STATUS, VISIBILITY } = require('../utils/trackConstants');
+const { buildListedTrackWhere, canViewTrack } = require('./trackAccess.service');
 const { toTrackDto } = require('../utils/trackPresenter');
+
+const SORT_ORDERS = Object.freeze({
+  [TRACK_SORTS.NEWEST]: [{ createdAt: 'desc' }, { id: 'desc' }],
+  [TRACK_SORTS.POPULAR]: [{ playCount: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+});
 
 /** Xóa file trên storage; lỗi chỉ ghi log để không làm hỏng thao tác chính. */
 async function removeFileQuietly(publicId) {
@@ -72,4 +79,42 @@ async function deleteTrack({ user, trackId }) {
   return { id: trackId };
 }
 
-module.exports = { uploadTrack, updateTrack, deleteTrack, findTrackOrThrow };
+/**
+ * Lấy bản thu người xem có quyền xem. Không có quyền thì báo NOT_FOUND
+ * (không để lộ bài nội bộ / chưa duyệt). Dùng chung cho chi tiết, lượt nghe, bình luận.
+ */
+async function findViewableTrackOrThrow(user, trackId) {
+  const track = await trackRepository.findById(trackId);
+  if (!track || !canViewTrack(user, track)) {
+    throw new AppError('NOT_FOUND', 'Không tìm thấy bản thu');
+  }
+  return track;
+}
+
+/** FR-N2-02: khám phá — lọc thể loại, nhóm nhạc cụ; sắp xếp mới nhất hoặc nhiều lượt nghe. */
+async function listTracks({ user, genre, instrumentGroup, sort, page }) {
+  const where = buildListedTrackWhere(user);
+  if (genre) where.genre = genre;
+  if (instrumentGroup) where.instrumentGroup = instrumentGroup;
+  const { items, total } = await trackRepository.findPage({
+    where,
+    orderBy: SORT_ORDERS[sort],
+    ...toSkipTake(page),
+  });
+  return { items: items.map(toTrackDto), meta: buildPaginationMeta({ page, total }) };
+}
+
+/** FR-N2-03: chi tiết bản thu theo canViewTrack. */
+async function getTrack({ user, trackId }) {
+  return toTrackDto(await findViewableTrackOrThrow(user, trackId));
+}
+
+module.exports = {
+  uploadTrack,
+  updateTrack,
+  deleteTrack,
+  listTracks,
+  getTrack,
+  findTrackOrThrow,
+  findViewableTrackOrThrow,
+};

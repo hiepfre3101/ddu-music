@@ -14,7 +14,11 @@ export default defineConfig({
   server: {
     port: 5173,
     // /uploads: file âm thanh khi backend dùng STORAGE_DRIVER=local
-    proxy: { '/api': API_PROXY_TARGET, '/uploads': API_PROXY_TARGET },
+    // xfwd: gửi kèm X-Forwarded-For để backend lấy đúng IP khách khi đếm lượt nghe
+    proxy: {
+      '/api': { target: API_PROXY_TARGET, xfwd: true },
+      '/uploads': API_PROXY_TARGET,
+    },
   },
   test: {
     environment: 'node',
