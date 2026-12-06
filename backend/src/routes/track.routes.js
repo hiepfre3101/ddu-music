@@ -1,10 +1,12 @@
 const { Router } = require('express');
+const interactionController = require('../controllers/interaction.controller');
 const trackController = require('../controllers/track.controller');
 const { optionalAuth, requireAuth } = require('../middlewares/auth.middleware');
 const { requireMinRole } = require('../middlewares/role.middleware');
 const { uploadAudio } = require('../middlewares/upload.middleware');
 const { validate } = require('../middlewares/validate.middleware');
 const { ROLES } = require('../utils/roles');
+const { createCommentSchema } = require('../validators/comment.validator');
 const {
   createTrackSchema,
   listTracksQuerySchema,
@@ -49,6 +51,21 @@ router.delete(
   requireAuth,
   validate(trackIdParamsSchema, 'params'),
   trackController.deleteTrack,
+);
+
+// FR-N2-04: thích / bỏ thích
+const trackIdParams = validate(trackIdParamsSchema, 'params');
+router.post('/:id/likes', requireAuth, trackIdParams, interactionController.likeTrack);
+router.delete('/:id/likes', requireAuth, trackIdParams, interactionController.unlikeTrack);
+
+// FR-N2-05: bình luận theo mốc thời gian
+router.get('/:id/comments', optionalAuth, trackIdParams, interactionController.listComments);
+router.post(
+  '/:id/comments',
+  requireAuth,
+  trackIdParams,
+  validate(createCommentSchema),
+  interactionController.addComment,
 );
 
 module.exports = router;
