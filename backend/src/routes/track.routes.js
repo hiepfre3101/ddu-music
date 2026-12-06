@@ -1,17 +1,30 @@
 const { Router } = require('express');
 const trackController = require('../controllers/track.controller');
-const { requireAuth } = require('../middlewares/auth.middleware');
+const { optionalAuth, requireAuth } = require('../middlewares/auth.middleware');
 const { requireMinRole } = require('../middlewares/role.middleware');
 const { uploadAudio } = require('../middlewares/upload.middleware');
 const { validate } = require('../middlewares/validate.middleware');
 const { ROLES } = require('../utils/roles');
 const {
   createTrackSchema,
+  listTracksQuerySchema,
   trackIdParamsSchema,
   updateTrackSchema,
 } = require('../validators/track.validator');
 
 const router = Router();
+
+// FR-N2-02: khách vẫn xem được; có token thì thấy thêm bài nội bộ
+router.get('/', optionalAuth, validate(listTracksQuerySchema, 'query'), trackController.listTracks);
+
+// FR-N2-03: theo canViewTrack
+router.get('/:id', optionalAuth, validate(trackIdParamsSchema, 'params'), trackController.getTrack);
+router.post(
+  '/:id/plays',
+  optionalAuth,
+  validate(trackIdParamsSchema, 'params'),
+  trackController.recordPlay,
+);
 
 // FR-N2-01: multipart, file ở field "audio"; kiểm tra quyền trước khi nhận file
 router.post(

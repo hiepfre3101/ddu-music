@@ -1,10 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from '@/views/HomeView.vue';
+import DiscoverView from '@/views/DiscoverView.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { resolveRouteAccess } from './guards';
 
 const routes = [
-  { path: '/', name: 'home', component: HomeView },
+  { path: '/', name: 'home', component: DiscoverView, meta: { title: 'Khám phá' } }, // FR-N2-02
+  {
+    path: '/tracks/:id(\\d+)',
+    name: 'track-detail',
+    component: () => import('@/views/TrackDetailView.vue'),
+    props: true,
+    meta: { title: 'Chi tiết bản thu' }, // FR-N2-03
+  },
   {
     path: '/login',
     name: 'login',

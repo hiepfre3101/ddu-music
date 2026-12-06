@@ -1,4 +1,5 @@
 const trackService = require('../services/track.service');
+const playService = require('../services/play.service');
 const { sendSuccess } = require('../utils/response');
 
 async function uploadTrack(req, res) {
@@ -27,4 +28,23 @@ async function deleteTrack(req, res) {
   return sendSuccess(res, result);
 }
 
-module.exports = { uploadTrack, updateTrack, deleteTrack };
+async function listTracks(req, res) {
+  const { items, meta } = await trackService.listTracks({ user: req.user, ...req.validated.query });
+  return sendSuccess(res, items, { meta });
+}
+
+async function getTrack(req, res) {
+  const track = await trackService.getTrack({ user: req.user, trackId: req.validated.params.id });
+  return sendSuccess(res, track);
+}
+
+async function recordPlay(req, res) {
+  const result = await playService.recordPlay({
+    user: req.user,
+    trackId: req.validated.params.id,
+    clientIp: req.ip,
+  });
+  return sendSuccess(res, result);
+}
+
+module.exports = { uploadTrack, updateTrack, deleteTrack, listTracks, getTrack, recordPlay };
