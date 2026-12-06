@@ -289,6 +289,38 @@ Quyền: người viết, `media`, `admin` (chủ bài, `leader`, `event` **khô
 
 Response `200`: `{ "success": true, "data": { "id": 12 } }`. Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`.
 
+## 6b. Playlist — FR-N2-06
+
+Đối tượng playlist (tóm tắt):
+
+```json
+{ "id": 1, "name": "Nhạc ôn thi", "isPublic": true, "trackCount": 4,
+  "createdAt": "...", "updatedAt": "...",
+  "owner": { "id": 5, "displayName": "Minh Anh", "avatarUrl": null } }
+```
+
+Chi tiết playlist = đối tượng trên + `tracks`: mảng đối tượng bản thu, thêm `position` (bắt đầu từ 1) và `addedAt`, xếp theo `position`. **Chỉ gồm những bài người xem có quyền xem** (`canViewTrack`); `trackCount` vẫn đếm mọi bài.
+
+Quyền chung: playlist riêng tư của người khác → `NOT_FOUND`; playlist công khai của người khác mà gọi thao tác sửa → `FORBIDDEN` (kể cả `admin`).
+
+| Method | Đường dẫn | Quyền | Body | Response |
+|---|---|---|---|---|
+| GET | /playlists | đăng nhập | — | `200` mảng playlist của tôi, mới cập nhật trước |
+| POST | /playlists | đăng nhập | `{ "name": "1–100 ký tự", "isPublic": false }` (`isPublic` mặc định `false`) | `201` playlist |
+| GET | /playlists/:id | chủ playlist; mọi người nếu công khai | — | `200` chi tiết |
+| PATCH | /playlists/:id | chủ playlist | ít nhất một trong `name`, `isPublic` | `200` playlist |
+| DELETE | /playlists/:id | chủ playlist | — | `200` `{ "id": 1 }` (bản thu không bị xóa) |
+| POST | /playlists/:id/tracks | chủ playlist | `{ "trackId": 9 }` | `201` chi tiết; bài được thêm vào cuối |
+| DELETE | /playlists/:id/tracks/:trackId | chủ playlist | — | `200` chi tiết |
+| PUT | /playlists/:id/tracks/order | chủ playlist | `{ "trackIds": [1, 9, 15] }` | `200` chi tiết, `position` = 1..n theo thứ tự gửi |
+
+Lỗi:
+
+- `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR` (tên rỗng / > 100 ký tự, `isPublic` không phải boolean, id sai).
+- `POST /tracks`: `DUPLICATE_TRACK_IN_PLAYLIST` (409), `PLAYLIST_FULL` (422, đã đủ 200 bài), `NOT_FOUND` nếu chủ playlist không xem được bài đó.
+- `DELETE /tracks/:trackId`: `NOT_FOUND` nếu bài không có trong playlist.
+- `PUT /tracks/order`: `VALIDATION_ERROR` nếu `trackIds` không phải đúng hoán vị các bài đang có (thiếu, thừa hoặc trùng).
+
 ## 7. Duyệt bài
 
 Quyền: chỉ `media` và `admin` (vai trò `event` dù ngang cấp `media` cũng không được duyệt).
@@ -310,4 +342,4 @@ Body: `{ "status": "approved" }` hoặc `{ "status": "rejected" }`. Chỉ duyệ
 
 Lỗi: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `TRACK_NOT_PENDING` (409).
 
-_Các endpoint còn lại (playlist, người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._
+_Các endpoint còn lại (người dùng, bảng tin) sẽ được bổ sung theo từng Phase trong PLAN.md._
