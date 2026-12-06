@@ -6,6 +6,7 @@ import { getTrack } from '@/api/trackApi';
 import AddToPlaylistMenu from '@/components/AddToPlaylistMenu.vue';
 import CommentList from '@/components/CommentList.vue';
 import CommentTimeline from '@/components/CommentTimeline.vue';
+import DeleteTrackButton from '@/components/DeleteTrackButton.vue';
 import FormErrorAlert from '@/components/FormErrorAlert.vue';
 import LikeButton from '@/components/LikeButton.vue';
 import TrackPlayer from '@/components/TrackPlayer.vue';
@@ -13,7 +14,12 @@ import { useAuthStore } from '@/stores/authStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { toCommentTimestamp } from '@/utils/commentTimeline';
 import { formatDuration } from '@/utils/formatTime';
-import { GENRE_LABELS, INSTRUMENT_GROUP_LABELS, STATUS_LABELS } from '@/utils/trackOptions';
+import {
+  GENRE_LABELS,
+  INSTRUMENT_GROUP_LABELS,
+  STATUS_LABELS,
+  canDeleteTrack,
+} from '@/utils/trackOptions';
 
 // SCR-N2-03: FR-N2-03 (trình phát), FR-N2-04 (thích), FR-N2-05 (bình luận theo mốc)
 const props = defineProps({
@@ -96,6 +102,7 @@ watch(() => props.id, loadTrack, { immediate: true });
       <div class="flex flex-wrap items-center gap-3">
         <LikeButton :track="track" @change="Object.assign(track, $event)" />
         <AddToPlaylistMenu v-if="authStore.isAuthenticated" :track-id="track.id" />
+        <DeleteTrackButton v-if="canDeleteTrack(authStore.user, track)" :track="track" />
       </div>
       <p v-if="track.description" class="whitespace-pre-line text-neutral-200">
         {{ track.description }}
