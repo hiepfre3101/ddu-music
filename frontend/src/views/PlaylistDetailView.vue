@@ -68,6 +68,7 @@ watch(
 <template>
   <section class="mx-auto w-full max-w-2xl space-y-4">
     <FormErrorAlert :message="errorMessage" />
+    <p v-if="!playlist && !errorMessage" class="text-slate-500">Đang tải...</p>
 
     <template v-if="playlist">
       <header class="space-y-2">

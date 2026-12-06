@@ -25,6 +25,7 @@ Liên kết mỗi yêu cầu với API, màn hình và ca kiểm thử. Ca `TC-U
 |---|---|---|
 | canViewTrack (PLAN mục 3) | Quyền xem bản thu, 5 nhánh × khách + 6 vai trò | unit/trackAccess.service.test.js (61 ca) |
 | FR-N2-03 (client) | `useAudioPlayer`: phát, dừng, tua, âm lượng, gọi API lượt nghe đúng lúc 10 giây | frontend/src/composables/useAudioPlayer.test.js (17 ca, Vitest) |
+| NFR-01 | Responsive từ 360 px: menu ☰ trên điện thoại, lưới bộ lọc 1 cột → 3 cột, chữ dài tự cắt | Kiểm thử thủ công, xem mục "NFR-01" bên dưới |
 | NFR-02 | `preload="metadata"`, phát trực tiếp từ URL | useAudioPlayer.test.js (kiểm tra `preload`) |
 | NFR-03 | bcrypt cost 10, không trả `password_hash` | TC-UC-N1-01-01, 02; TC-UC-N2-07-01 |
 | NFR-04 | Statement coverage backend ≥ 60% | `npm run test:coverage` → **97,69%** statements, 87,73% branches (289 test) |
@@ -33,3 +34,18 @@ Liên kết mỗi yêu cầu với API, màn hình và ca kiểm thử. Ca `TC-U
 ## Kiểm thử API bằng Newman
 
 28 request, 87 assertion, chia thư mục theo nhóm FR. Cách chạy: xem README, mục "Kiểm thử".
+
+## NFR-01 — kiểm thử giao diện thủ công
+
+Kiểm tra bằng thiết bị thật, hoặc chế độ giả lập thiết bị của DevTools với độ rộng 360 px, 768 px và 1280 px. Mỗi ô ghi Đạt hoặc Lỗi, kèm người kiểm tra và ngày kiểm tra.
+
+| Kịch bản | Chrome máy tính | Edge máy tính | Chrome Android | Safari iOS |
+|---|---|---|---|---|
+| Header: menu ☰ mở/đóng ở < 768 px, menu ngang ở ≥ 768 px | | | | |
+| Khám phá: bộ lọc 1 cột (< 640 px), 3 cột (≥ 640 px); không cuộn ngang | | | | |
+| Chi tiết bản thu: phát, tua, nhảy tới mốc bình luận | | | | |
+| MiniPlayerBar cố định cuối màn hình, không che nội dung cuối trang | | | | |
+| Playlist: kéo-thả (máy tính) hoặc nút ↑↓ (cảm ứng) để sắp xếp | | | | |
+| Trạng thái "Đang tải...", danh sách rỗng, thông báo lỗi hiển thị đúng | | | | |
+
+Lưu ý: Safari iOS không cho trang web chỉnh `audio.volume`, nên thanh âm lượng không có tác dụng trên iPhone. Người dùng chỉnh âm lượng bằng phím cứng của máy.

@@ -58,11 +58,11 @@ function dropOn(index) {
         {{ track.title }}
         <span class="text-sm text-slate-500">· {{ track.owner.displayName }}</span>
       </RouterLink>
-      <span class="shrink-0 text-xs text-slate-500">{{ formatDuration(track.durationSec) }}</span>
+      <span class="hidden shrink-0 text-xs text-slate-500 sm:inline">{{ formatDuration(track.durationSec) }}</span>
       <template v-if="editable">
         <button
           type="button"
-          class="px-1 disabled:opacity-30"
+          class="px-2 py-1 disabled:opacity-30"
           :disabled="index === 0"
           aria-label="Lên"
           @click="moveTrack(index, index - 1)"
@@ -71,7 +71,7 @@ function dropOn(index) {
         </button>
         <button
           type="button"
-          class="px-1 disabled:opacity-30"
+          class="px-2 py-1 disabled:opacity-30"
           :disabled="index === tracks.length - 1"
           aria-label="Xuống"
           @click="moveTrack(index, index + 1)"
@@ -80,7 +80,7 @@ function dropOn(index) {
         </button>
         <button
           type="button"
-          class="px-1 text-slate-500 hover:text-red-600"
+          class="px-2 py-1 text-slate-500 hover:text-red-600"
           @click="emit('remove', track.id)"
         >
           Bớt
