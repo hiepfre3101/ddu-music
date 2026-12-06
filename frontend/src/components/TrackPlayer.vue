@@ -26,7 +26,7 @@ function seekTo(event) {
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-xl text-black shadow-lg transition-transform hover:scale-105"
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-xl text-white shadow-lg transition-transform hover:scale-105"
         :aria-label="isPlaying ? 'Tạm dừng' : 'Phát'"
         @click="player.toggle(track)"
       >

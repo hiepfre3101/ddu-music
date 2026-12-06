@@ -71,7 +71,7 @@ async function removeComment(comment) {
         <button
           type="submit"
           :disabled="isSending"
-          class="rounded-full bg-brand px-4 py-1.5 font-bold text-black disabled:opacity-60"
+          class="rounded-full bg-brand-gradient px-4 py-1.5 font-bold text-white disabled:opacity-60"
         >
           Gửi
         </button>

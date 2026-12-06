@@ -20,7 +20,7 @@ const isActive = computed(() => player.currentTrack?.id === props.track.id && pl
   >
     <button
       type="button"
-      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-black shadow-lg transition-transform hover:scale-105"
+      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg transition-transform hover:scale-105"
       :aria-label="isActive ? 'Tạm dừng' : 'Phát'"
       @click="player.toggle(track)"
     >

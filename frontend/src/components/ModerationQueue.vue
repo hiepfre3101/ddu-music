@@ -57,7 +57,7 @@ onMounted(loadQueue);
         <button
           type="button"
           :disabled="busyTrackId === track.id"
-          class="flex-1 rounded-full bg-brand py-2 text-sm font-bold text-black disabled:opacity-60"
+          class="flex-1 rounded-full bg-brand-gradient py-2 text-sm font-bold text-white disabled:opacity-60"
           @click="decide(track, 'approved')"
         >
           Duyệt

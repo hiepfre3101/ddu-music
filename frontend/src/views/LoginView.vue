@@ -59,7 +59,7 @@ async function submitLogin() {
       <button
         type="submit"
         :disabled="isSubmitting"
-        class="w-full rounded-full bg-brand py-2.5 font-bold text-black hover:bg-brand-hover hover:scale-105 disabled:opacity-60"
+        class="w-full rounded-full bg-brand-gradient py-2.5 font-bold text-white hover:brightness-125 hover:scale-105 disabled:opacity-60"
       >
         {{ isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập' }}
       </button>

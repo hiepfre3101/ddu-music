@@ -55,7 +55,7 @@ onMounted(loadPlaylists);
       <label class="flex items-center gap-1 text-sm">
         <input v-model="newIsPublic" type="checkbox" /> Công khai
       </label>
-      <button type="submit" class="rounded-full bg-brand px-4 py-2 font-bold text-black">
+      <button type="submit" class="rounded-full bg-brand-gradient px-4 py-2 font-bold text-white">
         Tạo
       </button>
     </form>

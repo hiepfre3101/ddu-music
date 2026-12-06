@@ -102,7 +102,7 @@ async function submitUpload() {
 
     <div v-if="isUploading" class="space-y-1" aria-live="polite">
       <div class="h-2 w-full overflow-hidden rounded bg-neutral-600">
-        <div class="h-full bg-brand transition-all" :style="{ width: `${progress}%` }" />
+        <div class="h-full bg-brand-gradient transition-all" :style="{ width: `${progress}%` }" />
       </div>
       <p class="text-sm text-neutral-400">Đang tải lên... {{ progress }}%</p>
     </div>
@@ -110,7 +110,7 @@ async function submitUpload() {
     <button
       type="submit"
       :disabled="isUploading"
-      class="w-full rounded-full bg-brand py-2.5 font-bold text-black disabled:opacity-60"
+      class="w-full rounded-full bg-brand-gradient py-2.5 font-bold text-white disabled:opacity-60"
     >
       {{ isUploading ? 'Đang tải lên...' : 'Tải lên' }}
     </button>

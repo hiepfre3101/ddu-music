@@ -31,7 +31,9 @@ async function toggleFollow() {
     <button
       type="button"
       class="rounded-lg px-4 py-1.5 font-medium disabled:opacity-60"
-      :class="isFollowing ? 'border border-neutral-600 text-neutral-200' : 'bg-brand text-black'"
+      :class="
+        isFollowing ? 'border border-neutral-600 text-neutral-200' : 'bg-brand-gradient text-white'
+      "
       :disabled="isSending"
       @click="toggleFollow"
     >

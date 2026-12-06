@@ -46,7 +46,7 @@ function dropOn(index) {
       <span class="w-6 shrink-0 text-center text-sm text-neutral-500">{{ index + 1 }}</span>
       <button
         type="button"
-        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-black"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white"
         aria-label="Phát"
         @click="player.play(track)"
       >

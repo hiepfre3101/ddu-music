@@ -44,7 +44,8 @@ function logout() {
         to="/"
         class="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-white"
       >
-        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-black"
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-gradient text-white"
           >♪</span
         >
         <span>DDU<span class="hidden sm:inline"> Music Hub</span></span>
@@ -100,7 +101,7 @@ function logout() {
         </RouterLink>
         <RouterLink
           to="/register"
-          class="rounded-full bg-brand px-3 py-1.5 text-black hover:bg-brand-hover hover:scale-105"
+          class="rounded-full bg-brand-gradient px-3 py-1.5 text-white hover:brightness-125 hover:scale-105"
         >
           Đăng ký
         </RouterLink>
